@@ -37,7 +37,7 @@ export function GostReference({p,set,m}:{p:Params;set:(a:Partial<Params>)=>void;
    try{set(referenceParams(row,p));E("")}
    catch(e){E(String(e).replace(/^Error: /,""))}
  }
- return <details className="gostReference" open={active?true:undefined}>
+ return <details className="gostReference" >
   <summary><BookOpen/> Справочные размеры ГОСТ
    <span className="gostBadge">{active?"Применено":"Справочник"}</span><ChevronDown/></summary>
   <div className="gostBody">

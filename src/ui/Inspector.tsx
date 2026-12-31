@@ -1,6 +1,8 @@
 import React from "react";
 import { mobile } from "../mobile";
 import { GostReference } from "./GostReference";
+import { GostProfiles } from "./GostProfiles";
+import { activeGostFamily } from "../reference/profileFamilies.ts";
 
 import {
   ChevronDown,
@@ -67,7 +69,7 @@ function CuffProfilePicker({ selected, choose,mirror }: { selected: number; choo
           </button>
         ))}
       </div>
-      <p className="cuffProfileCaption">{mirror?"Профиль развёрнут по радиусу: внутренняя и наружная стороны поменяны местами.":(cuffHints[selected]??"Справочный профиль выбран в разделе ГОСТ.")}</p>
+      <p className="cuffProfileCaption">{mirror?"Профиль развёрнут по радиусу: внутренняя и наружная стороны поменяны местами.":(cuffHints[selected]??"Профиль выбран в разделе «Профили ГОСТ».")}</p>
       {selected>=4&&<p className="cuffProfileCaption">Макет формы для проверки размеров; не сертифицирован для эксплуатации в тормозах.</p>}
     </div>
   );
@@ -411,6 +413,7 @@ export function Inspector({
           <span>мм</span>
         </div>
         <CuffProfilePicker selected={p.cuffKind} choose={chooseCuff} mirror={p.cuffMirror} />
+        <GostProfiles p={p} set={set}/>
         <GostReference p={p} set={set} m={m}/>
         <button type="button" className="bordered cuffMirrorToggle" aria-label="Развернуть манжету" aria-pressed={p.cuffMirror} onClick={()=>set({cuffMirror:!p.cuffMirror})}>
           ⇄ Развернуть профиль · {p.cuffMirror?"Зеркально":"Обычно"}
@@ -492,8 +495,8 @@ export function Inspector({
                     "Quad-Ring • 4 кромки",
                   ][i]
                 }
-                className={shape === i ? "active" : ""}
-                onClick={() => set({ shape: i })}
+                className={shape === i && !activeGostFamily(p) ? "active" : ""}
+                onClick={() => set({ shape: i, ringGostKey: "" })}
               >
                 <svg viewBox="0 0 32 32">
                   <path
@@ -514,6 +517,7 @@ export function Inspector({
           </div>
         </Group>
       )}
+      <GostProfiles p={p} set={set}/>
       <GostReference p={p} set={set} m={m}/>
       <Group name="Размеры" icon={Diameter} open>
         <div className="segment">
