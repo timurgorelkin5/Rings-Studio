@@ -1,6 +1,28 @@
+<p align="center">
+  <img src="logo.png" width="104" alt="Rings & Cuffs Studio logo">
+</p>
+
 # Rings & Cuffs Studio
 
-Parametric desktop and Android CAD utility for creating **ring-shaped seals and cuff-shaped geometry prototypes**, with a 3D preview, section view, dimensional controls, print-bed limits, and STL / OBJ / SCAD / JSON export.
+[Русская документация](docs/README.ru.md) · [Download / Скачать](https://github.com/timurgorelkin5/Rings-Studio/releases)
+
+**Rings & Cuffs Studio** — генератор 3D-моделей уплотнительных колец и манжет для печати гибким TPU-пластиком. Задайте размеры и профиль, настройте сечение и угол кромок, проверьте модель в 3D и экспортируйте её для слайсера. Подробнее на [русском языке](docs/README.ru.md).
+
+A parametric desktop and Android CAD utility for creating **O-rings, gasket rings and cuff-seal geometry for 3D printing with flexible TPU filament**. Choose a profile, configure its dimensions and lip angles, preview the cross-section, and export a printable mesh for your slicer. This is a geometry-prototyping tool, not a seal-performance certification system.
+
+## Download
+
+Open the [Releases page](https://github.com/timurgorelkin5/Rings-Studio/releases) and choose the package for your platform.
+
+| Platform | Package |
+| --- | --- |
+| Windows x64 | `Rings-Studio-1.3.10-Setup.exe` (installer), Portable ZIP (no installation required) |
+| Android | `Rings-Studio-1.3.10-Android.apk` (Android 8.0+) |
+| MakerWorld / OpenSCAD | [Standalone parametric SCAD](makerworld/Rings-Studio-MakerWorld.scad), also available as a release asset |
+| Linux x64 | DEB / AppImage packages, available after successful native CI builds |
+| macOS | Universal DMG / app ZIP for Intel and Apple Silicon, available after successful native CI builds; not Apple notarized |
+
+Check the [Actions page](https://github.com/timurgorelkin5/Rings-Studio/actions) for the automated build results. Download only files that are actually present in the release.
 
 ## Features
 - Five ring profiles and seven cuff profiles; switch the cuff orientation with a single mirror control.
