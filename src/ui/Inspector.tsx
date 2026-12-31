@@ -12,7 +12,7 @@ import {
   Settings2,
 } from "lucide-react";
 import {
-  colors, densities, cuffBaseRange, cuffTypeDefaults, geometry, automaticCuffDetails,
+  colors, densities, cuffBaseRange, cuffTypeDefaults, geometry, automaticCuffDetails, type2HoodAngleRange,
   type Params, type Model,
 } from "../geometry/model";
 import { cuffAdvancedDefaults, supportedCuffDetails, type CuffDetailKey } from "../geometry/cuffDetails";
@@ -258,6 +258,8 @@ function AdvancedCuff({p,set,m}:{p:Params;set:Edit;m?:Model}){
 }
 function CuffAngles({p,set}:{p:Params;set:Edit}){
  const keys=supportedCuffDetails(p.cuffKind).filter(k=>k==='cuffHoodAngle'||k==='cuffOuterAngle');
+ const rangeKey=JSON.stringify({...p,cuffHoodAngle:-1,cuffMirror:false});
+ const hoodRange=React.useMemo(()=>type2HoodAngleRange(p),[rangeKey]);
  if(keys.length===0)return null;
  let auto:ReturnType<typeof automaticCuffDetails>|undefined;
  try{auto=automaticCuffDetails(p);}catch{}
@@ -268,7 +270,9 @@ function CuffAngles({p,set}:{p:Params;set:Edit}){
  {keys.map(k=>{
    const [label,,explain]=detailInfo[k],manual=(p[k]??-1)!==-1;
    const side=(k==='cuffHoodAngle'?primaryOutside:!primaryOutside)?'наружная сторона':'внутренняя сторона';
-   return <div key={k} className="detailField"><div className="detailMode"><span>{side} · {manual?'вручную':'авто'}</span><button type="button" className={!manual?'active':''} aria-label={`Авто: ${label}`} onClick={()=>set({[k]:-1})}>Авто</button></div><Field key={manual?'manual':'auto'} label={label} value={manual?p[k]:Math.max(0,auto?.[k]??0)} min={0} max={89} step={.1} unit="°" change={v=>set({[k]:v})} acceptInvalid explain={explain}/></div>;
+   const legal=k==='cuffHoodAngle'?hoodRange:undefined;
+   const hint=legal?explain+' Допустимый наклон для текущих размеров: '+legal.min+'–'+legal.max+'°.' :explain;
+   return <div key={k} className="detailField"><div className="detailMode"><span>{side} · {manual?'вручную':'авто'}</span><button type="button" className={!manual?'active':''} aria-label={`Авто: ${label}`} onClick={()=>set({[k]:-1})}>Авто</button></div><Field key={manual?'manual':'auto'} label={label} value={manual?p[k]:Math.max(0,auto?.[k]??0)} min={legal?.min??0} max={legal?.max??89} step={.1} unit="°" change={v=>set({[k]:v})} acceptInvalid explain={hint}/></div>;
  })}
  </section>;
 }

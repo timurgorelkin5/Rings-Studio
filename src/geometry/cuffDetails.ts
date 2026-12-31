@@ -39,6 +39,27 @@ const sideX=(a:Point[],indices:number[],z:number)=>{
 };
 const angle=(dx:number,dz:number)=>Math.atan2(dx,dz)*180/Math.PI;
 const tan=(v:number)=>Math.tan(v*Math.PI/180);
+// Default Type 2 hood inclination is deliberately more pronounced than the
+// old nearly vertical wall. Preserve the previous heel, tip and radial
+// thickness. The extra inclination is limited by the actual gap between roots
+// and transition height so narrow sections remain usable. This is separate
+// from the 22-degree end-face bevel.
+export function type2DefaultHoodAngle(p:Input,a:Point[]):number{
+  const kx=a[2][0],kz=a[2][1],tx=a[1][0],tz=a[1][1],root=a[10][1];
+  const old=angle(kx-tx,tz-kz);
+  if(root<=kz+.025||Math.min(tz,a[11][1])<=root+.004)return old;
+  const basis=kx+(tx-kx)*(root-kz)/(tz-kz);
+  const rk=a[5],rt=a[6],rr=a[9][1];
+  const rb=rk[0]+(rt[0]-rk[0])*(rr-rk[1])/(rt[1]-rk[1]);
+  const rightShift=p.cuffOuterAngle>=0?rt[0]-(rt[1]-rr)*tan(p.cuffOuterAngle)-rb:0;
+  // Retain a small open groove rather than pinching it shut. For the standard
+  // dimensions the requested +9 degrees remains unchanged across 0.3–1 mm
+  // lip widths; adaptive fallback is only for genuinely constrained sections.
+  const gap=a[9][0]+rightShift-a[10][0];
+  const cap=basis+Math.max(0,Math.min(gap*.96,gap-.012));
+  const bendMax=kx+(root-kz)*tan(65)*.96;
+  return Math.max(old,Math.min(old+9,angle(Math.min(cap,bendMax)-tx,tz-root)));
+}
 // Type 2 has a gently descending inner lip face toward the open groove.
 // Bound the drop for very narrow/short tips so the edge keeps its land.
 export function type2InnerTipDrop(width:number,face:number,rise:number,manualAngle?:number):number{
@@ -148,7 +169,7 @@ function coherentHoods(a:Point[],weights:number[],custom:Array<number|undefined>
 }
 // Change only specifically requested landmarks. The automatic values are
 // derived from the approved section, so no additional settings change it.
-export function editCuffDetails(p:Input,baseline:Point[],weights:number[]){
+export function editCuffDetails(p:Input,baseline:Point[],weights:number[],applyAngles=true){
   const k=p.cuffKind??0,w=(p.dia_ext-p.id)/2,h=p.h;
   const a=baseline.map(v=>[...v] as Point),auto=standardCuffDetails(p,baseline),supported=supportedCuffDetails(k);
   const manual=(key:CuffDetailKey)=>(p[key]??-1)!==-1;
@@ -214,12 +235,12 @@ export function editCuffDetails(p:Input,baseline:Point[],weights:number[]){
   const custom:Array<number|undefined>=a.map(()=>undefined),g=groups(k);
   for(const [key,indices] of [['cuffHeelRadius',g.heel],['cuffShoulderRadius',g.shoulder],['cuffRootRadius',g.root],['cuffTipRadius',g.tip],['cuffSupportRadius',g.support],['cuffOuterTipRadius',g.outer]] as [CuffDetailKey,number[]][]){if(manual(key))for(const i of indices)custom[i]=get(key);}
   const shifts:HoodShift[]=[];
-  if(manual('cuffHoodAngle')){
+  if(applyAngles&&(manual('cuffHoodAngle')||k===2)){
     if(k===0||k===1)shifts.push({chain:[2,3,4,5,6,7],heel:2,knee:3,tip:4,innerTip:6,direction:-1,target:p.cuffHoodAngle,root:7});
-    if(k===2)shifts.push({chain:[10,11,0,1,2,3],heel:3,knee:2,tip:1,innerTip:11,direction:1,target:p.cuffHoodAngle,root:10});
+    if(k===2)shifts.push({chain:[10,11,0,1,2,3],heel:3,knee:2,tip:1,innerTip:11,direction:1,target:manual('cuffHoodAngle')?p.cuffHoodAngle:type2DefaultHoodAngle(p,a),root:10});
     if(k===3)shifts.push({chain:[16,17,0,1,2,3],heel:3,knee:2,tip:1,innerTip:17,direction:1,target:p.cuffHoodAngle});
   }
-  if(manual('cuffOuterAngle')){
+  if(applyAngles&&manual('cuffOuterAngle')){
     if(k===2)shifts.push({chain:[4,5,6,7,8,9],heel:4,knee:5,tip:6,innerTip:8,direction:-1,target:p.cuffOuterAngle,root:9});
     if(k===3)shifts.push({chain:[8,9,10,11,12,13],heel:8,knee:9,tip:10,innerTip:12,direction:-1,target:p.cuffOuterAngle});
   }
@@ -227,7 +248,7 @@ export function editCuffDetails(p:Input,baseline:Point[],weights:number[]){
   // wall, independently inclined toward the groove from its fixed root.
   // Both of its boundaries are sheared together, preserving all thicknesses.
   // A positive inclination retains the ID on the lower outer land.
-  const support=manual('cuffOuterAngle')&&k<=1?{root:k===0?7:8,top:0,
+  const support=applyAngles&&manual('cuffOuterAngle')&&k<=1?{root:k===0?7:8,top:0,
     chain:k===0?[7,8,0,1]:[8,9,0,1],angle:p.cuffOuterAngle}:undefined;
   const corrected=coherentHoods(a,weights,custom,shifts,w,support);
   // Old legacy presets may use zero launch height or zero horizontal tip land.

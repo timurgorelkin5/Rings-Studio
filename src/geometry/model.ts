@@ -1,4 +1,4 @@
-import { cuffAdvancedDefaults, usesCuffDetails, editCuffDetails, standardCuffDetails, legacyDetailPath, type2InnerTipDrop } from "./cuffDetails.ts";
+import { cuffAdvancedDefaults, usesCuffDetails, editCuffDetails, standardCuffDetails, legacyDetailPath, type2InnerTipDrop, type2DefaultHoodAngle } from "./cuffDetails.ts";
 import { compactCuffSection } from "./cuffCompact.ts";
 export const defaults = {
   ...cuffAdvancedDefaults,
@@ -138,7 +138,7 @@ function validateNewCuff(path: P[]): void {
   }
 }
 
-function newCuffProfile(p: Params): P[] {
+function newCuffProfile(p: Params, applyAngles=true): P[] {
   const { cuffKind: kind, id, dia_ext, h, wall: lip, wall_ring: support,
     cuffBase: base, cuffFillet: fillet } = p;
   if (![1,2,3,4,5,6].includes(kind)) throw Error("Неизвестный тип манжеты");
@@ -246,7 +246,7 @@ function newCuffProfile(p: Params): P[] {
     ];
     weights = path.map((_,i)=>i>=13&&i<=16?rootWeight:1);
   }
-  const edited=usesCuffDetails(p)?editCuffDetails(p,path,weights):{path,weights,custom:undefined};
+  const edited=(usesCuffDetails(p)||kind===2)?editCuffDetails(p,path,weights,applyAngles):{path,weights,custom:undefined};
   const rounded=roundedCuff(edited.path,fillet,edited.weights,edited.custom).map(([x,y])=>[id/2+x,Math.max(0,y)] as P);
   validateNewCuff(rounded);
   return rounded;
@@ -533,6 +533,36 @@ export function fallback({ path, segments }: Job): Mesh {
   return { vertices, faces, volume };
 }
 
+// Exact 12 uninclined Type 2 landmarks (without the auto/manual hood shear).
+// Needed to derive auto dimensions independently of inserted angle landmarks.
+export function type2UninclinedProfile(p:Params):P[]{
+  return newCuffProfile({...p,cuffKind:2,cuffMirror:false,cuffFillet:0,
+    cuffHoodAngle:-1,cuffOuterAngle:-1,cuffHeelRadius:-1,cuffShoulderRadius:-1,cuffRootRadius:-1,cuffTipRadius:-1,cuffSupportRadius:-1,cuffOuterTipRadius:-1},false);
+}
+// Feasible slider interval at the actual current dimensions, including the
+// independently set second wall and fillets. A manually typed invalid value
+// still reaches geometry validation rather than being silently clamped.
+export function type2HoodAngleRange(p:Params): {min:number;max:number}|undefined{
+  if(p.cuffKind!==2)return undefined;
+  const q={...p,cuffMirror:false};
+  const okay=(v:number)=>{try{cuffProfile({...q,cuffHoodAngle:v});return true;}catch{return false;}};
+  let auto=0;
+  try{const a=type2UninclinedProfile(q).map(([x,z])=>[x-q.id/2,z] as P);auto=type2DefaultHoodAngle(q,a);}catch{return undefined;}
+  let pivot=[auto,0,3,5,10,15,20,30,40,50,60,70,80,p.cuffHoodAngle].find(v=>v>=0&&okay(v));
+  if(pivot===undefined)return undefined;
+  let lo=0,hi=pivot;
+  if(!okay(0))for(let i=0;i<13;i++){const m=(lo+hi)/2;if(okay(m))hi=m;else lo=m;}
+  else hi=0;
+  let minimum=Math.ceil(hi*10-1e-8)/10;
+  lo=pivot;hi=89;
+  if(okay(89))lo=89;else for(let i=0;i<13;i++){const m=(lo+hi)/2;if(okay(m))lo=m;else hi=m;}
+  let maximum=Math.floor(lo*10+1e-8)/10;
+  // Avoid a quantized endpoint that happens to introduce a too-short edge.
+  while(minimum<maximum&&!okay(minimum))minimum=+(minimum+.1).toFixed(1);
+  while(maximum>minimum&&!okay(maximum))maximum=+(maximum-.1).toFixed(1);
+  return maximum>=minimum&&okay(minimum)&&okay(maximum)?{min:minimum,max:maximum}:undefined;
+}
+
 // Values shown under Auto come from the same unrounded basic contour, rather
 // than hard-coded values that would drift as the main diameters change.
 export function automaticCuffDetails(p: Params) {
@@ -540,6 +570,15 @@ export function automaticCuffDetails(p: Params) {
   if(p.cuffKind>=4){
     try{return compactCuffSection(p).auto;}
     catch{return compactCuffSection({...p,...cuffAdvancedDefaults}).auto;}
+  }
+  if(p.cuffKind===2){
+    let a:P[];
+    try{a=type2UninclinedProfile(p).map(([r,z])=>[r-p.id/2,z] as P);}
+    catch{a=type2UninclinedProfile({...p,...cuffAdvancedDefaults}).map(([r,z])=>[r-p.id/2,z] as P);}
+    const dimensions=standardCuffDetails(p,a);
+    dimensions.cuffHoodAngle=p.cuffHoodAngle>=0?p.cuffHoodAngle:type2DefaultHoodAngle(p,a);
+    if(p.cuffOuterAngle>=0)dimensions.cuffOuterAngle=p.cuffOuterAngle;
+    return dimensions;
   }
   const q = {...p,...cuffAdvancedDefaults,cuffFillet:0,cuffMirror:false};
   const path = q.cuffKind===0?legacyDetailPath(q):cuffProfile(q).map(([r,z])=>[r-q.id/2,z] as P);

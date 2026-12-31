@@ -59,6 +59,7 @@ import { cuffAdvancedDefaults, readCuffDetails } from "./geometry/cuffDetails";
 import { normalizeCuffProfile, migrateMirrorPreferences } from "./geometry/cuffMigration";
 import { assertBedFits } from "./geometry/bedLimits";
 import { scad, save } from "./export/files";
+import { browserMesh } from "./export/browserMesh.ts";
 import "./style.css";
 import "./mobile.css";
 const presets = [
@@ -206,7 +207,7 @@ function App() {
         }
         const mesh = isTauri()
           ? await invoke<Mesh>("generate", { job: m.job })
-          : fallback(m.job);
+          : android ? fallback(m.job) : browserMesh(m.job);
         if (active) M({ key, mesh });
       } catch (e) {
         if (active) M({ key, error: String(e) });
@@ -778,7 +779,7 @@ function App() {
             : mesh
               ? isTauri() || android
                 ? "Manifold"
-                : "TS • просмотр"
+                : "Web • сетка проверена"
               : "Расчёт…"}
         </span>
         {m && (

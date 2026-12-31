@@ -6,6 +6,10 @@
 
 [Скачать приложение](https://github.com/timurgorelkin5/Rings-Studio/releases) · [English README](../README.md)
 
+## Что нового в 1.3.11
+
+У манжеты «Тип 2» автоматический наклон капюшона стал выраженнее (на 9° для стандартного профиля). Допустимый диапазон ручного наклона рассчитывается с учётом размеров, чтобы не создавать некорректное сечение. Независимый скос торца 22° и другие профили манжет сохранены. Автономная браузерная версия поддерживает экспорт STL/OBJ с той же геометрией.
+
 ## Возможности
 
 - Пять форм колец и семь профилей манжет.
@@ -32,9 +36,10 @@
 
 | Платформа | Что загрузить |
 | --- | --- |
-| Windows x64 | `Rings-Studio-1.3.10-Setup.exe` или Portable ZIP для запуска без установки. |
-| Android | `Rings-Studio-1.3.10-Android.apk` (Android 8.0 и новее, актуальный WebView). |
-| MakerWorld / OpenSCAD | [Rings-Studio-MakerWorld.scad](../makerworld/Rings-Studio-MakerWorld.scad). |
+| Windows x64 | `Rings-Studio-1.3.11-Setup.exe` или Portable ZIP для запуска без установки. |
+| Android | `Rings-Studio-1.3.11-Android.apk` (Android 8.0 и новее, актуальный WebView). |
+| Браузер без интернета | `Rings-Studio-1.3.11-Web.html` — откройте скачанный файл, доступен экспорт STL и OBJ. |
+| MakerWorld / OpenSCAD | [Параметрический SCAD](../makerworld/Rings-Studio-MakerWorld.scad), в релизе `Rings-Studio-1.3.11-MakerWorld.scad`. |
 | Linux x64 | Пакеты DEB / AppImage после успешного завершения нативной сборки. |
 | macOS | Универсальные DMG / App ZIP для Intel и Apple Silicon после успешного завершения нативной сборки. Сборка без Apple-нотаризации не равнозначна подписанному продукту, проверенному Apple. |
 

@@ -1,17 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {geometry,cuffTypeDefaults,cuffProfile,automaticCuffDetails,fallback,defaults} from '../src/geometry/model.ts';
+import {geometry,cuffTypeDefaults,cuffProfile,type2UninclinedProfile,automaticCuffDetails,fallback,defaults} from '../src/geometry/model.ts';
 import {readCuffDetails} from '../src/geometry/cuffDetails.ts';
 import {assertBedFits} from '../src/geometry/bedLimits.ts';
 import {preset,scad,save} from '../src/export/files.ts';
-const p=cuffTypeDefaults(2),angleOf=q=>{const a=cuffProfile({...q,cuffMirror:false,cuffFillet:0});return Math.atan2(a[0][1]-a[11][1],a[11][0]-a[0][0])*180/Math.PI};
+const p=cuffTypeDefaults(2),angleOf=q=>{const a=cuffProfile({...q,cuffMirror:false,cuffFillet:0});return Math.atan2(a[0][1]-a.at(-1)[1],a.at(-1)[0]-a[0][0])*180/Math.PI};
 const fromPreset=data=>({...cuffTypeDefaults(data.cuff_type??0),id:data.dia_int,dia_ext:data.dia_ext,h:data.height,wall:data.wall,wall_ring:data.wall_ring,
  ...((data.cuff_type??0)>0?{cuffBase:data.cuff_base,cuffFillet:data.cuff_fillet}:{lip_start:data.lip_start}),nx:data.nx,ny:data.ny,gap:data.gap,cuffMirror:data.cuff_mirror===true,...readCuffDetails(data.cuff_advanced,data.cuff_type??0)});
 test('Type2 requested default 22 degrees; manually set angles change only inner tip, cannot silently clamp',()=>{
  assert.ok(Math.abs(angleOf(p)-22)<1e-9);
- const sharp=cuffProfile({...p,cuffFillet:0});
+ const sharp=type2UninclinedProfile({...p,cuffFillet:0});
  for(const angle of [0,5,12,22,32,45,55]){
-   const q={...p,cuffInnerBevelAngle:angle,cuffFillet:0},path=cuffProfile(q);
+   const q={...p,cuffInnerBevelAngle:angle,cuffFillet:0},path=type2UninclinedProfile(q);
    assert.ok(Math.abs(angleOf(q)-angle)<1e-8);
    assert.deepEqual(path.slice(0,11),sharp.slice(0,11),'angle changes only selected tip face');
    assert.equal(path[11][0],sharp[11][0]);

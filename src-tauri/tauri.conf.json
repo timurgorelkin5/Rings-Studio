@@ -1,6 +1,6 @@
 {
   "productName": "Parametric Rings & Cuffs Studio",
-  "version": "1.3.10",
+  "version": "1.3.11",
   "identifier": "studio.parametric.rings",
   "build": {
     "beforeDevCommand": "pnpm dev",

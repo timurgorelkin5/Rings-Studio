@@ -1,6 +1,7 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import type { Job, Params } from "../geometry/model";
 import { normalizeCuffProfile } from "../geometry/cuffMigration.ts";
+import { browserExport } from "./browserMesh.ts";
 import { usesCuffDetails, cuffDetailValues, cuffAdvancedKeys } from "../geometry/cuffDetails.ts";
 export function scad(p: Params, j: Job) {
   p=normalizeCuffProfile(p);
@@ -186,10 +187,11 @@ export async function save(p: Params, job: Job, format: string) {
     return null;
   }
   if (isTauri()) return invoke<string | null>("save", { job, format, content });
-  if (!content) throw Error("Для экспорта сетки запустите приложение Tauri");
+  const blob=content?new Blob([content],{type:"text/plain;charset=utf-8"}):format==="stl"||format==="obj"?browserExport(job,format):null;
+  if(!blob) throw Error("Неизвестный формат экспорта");
   const a = document.createElement("a");
   a.download = "Rings." + format;
-  a.href = URL.createObjectURL(new Blob([content]));
+  a.href = URL.createObjectURL(blob);
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
   return a.download;

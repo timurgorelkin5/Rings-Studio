@@ -1,5 +1,5 @@
-// RINGS & CUFFS STUDIO 1.3.10 — MakerWorld / OpenSCAD
-// Standalone parametric geometry, ported from released Rings Studio 1.3.9/1.3.10.
+// RINGS & CUFFS STUDIO 1.3.11 — MakerWorld / OpenSCAD
+// Standalone parametric geometry, ported from released Rings Studio 1.3.11.
 // Seven cuff profiles + mirror; arrays emitted as one disconnected mesh to avoid slow CSG unions.
 // All measurements in millimetres, angles in degrees.
 // Geometry/fit-check prototypes only. Not validated for service in hydraulic brakes.
@@ -310,9 +310,23 @@ assert(s[5]*(target-anchorX)>=-1e-8,"Inclination folds inward at free end.")
 function shift_support(a,root,top,chain,angle)=angle==0?undef:
 assert(a[top][1]>a[root][1]+.004,"Second wall too short.")
 [chain,root,a[root][1],0,0,tan(angle),false,[a[root][1]],1];
+// Type 2 uses the physical inclination, independently from its end bevel.
+// +9 degrees in the standard dimensions; the actual gap/transition limits
+// the Auto value in unusually narrow geometries.
+function type2_default_hood_angle(a)=let(kx=a[2][0],kz=a[2][1],tx=a[1][0],tz=a[1][1],root=a[10][1],
+old=atan2(kx-tx,tz-kz),
+basis=kx+(tx-kx)*(root-kz)/(tz-kz),
+rk=a[5],rt=a[6],rr=a[9][1],
+rb=rk[0]+(rt[0]-rk[0])*(rr-rk[1])/(rt[1]-rk[1]),
+rightShift=manual(9)?rt[0]-(rt[1]-rr)*tan(A[9])-rb:0,
+gap=a[9][0]+rightShift-a[10][0],
+cap=basis+max(0,min(gap*.96,gap-.012)),
+bendMax=kx+(root-kz)*tan(65)*.96)
+root<=kz+.025||min(tz,a[11][1])<=root+.004?old:
+max(old,min(old+9,atan2(min(cap,bendMax)-tx,tz-root)));
 function shifts(a)=let(
- sh1=manual(3)?shift_hood(a,k<=1?[[2,3,4,5,6,7],2,3,4,6,-1,A[3],7]:
- k==2?[[10,11,0,1,2,3],3,2,1,11,1,A[3],10]:[[16,17,0,1,2,3],3,2,1,17,1,A[3],undef]):undef,
+ sh1=(manual(3)||k==2)?shift_hood(a,k<=1?[[2,3,4,5,6,7],2,3,4,6,-1,A[3],7]:
+ k==2?[[10,11,0,1,2,3],3,2,1,11,1,manual(3)?A[3]:type2_default_hood_angle(a),10]:[[16,17,0,1,2,3],3,2,1,17,1,A[3],undef]):undef,
  sh2=manual(9)?(k<=1?shift_support(a,k==0?7:8,0,k==0?[7,8,0,1]:[8,9,0,1],A[9]):
  shift_hood(a,k==2?[[4,5,6,7,8,9],4,5,6,8,-1,A[9],9]:[[8,9,10,11,12,13],8,9,10,12,-1,A[9],undef])):undef)
 [for(s=[sh1,sh2])if(!is_undef(s))s];

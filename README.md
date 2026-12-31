@@ -16,13 +16,18 @@ Open the [Releases page](https://github.com/timurgorelkin5/Rings-Studio/releases
 
 | Platform | Package |
 | --- | --- |
-| Windows x64 | `Rings-Studio-1.3.10-Setup.exe` (installer), Portable ZIP (no installation required) |
-| Android | `Rings-Studio-1.3.10-Android.apk` (Android 8.0+) |
-| MakerWorld / OpenSCAD | [Standalone parametric SCAD](makerworld/Rings-Studio-MakerWorld.scad), also available as a release asset |
+| Windows x64 | `Rings-Studio-1.3.11-Setup.exe` (installer), Portable ZIP (no installation required) |
+| Android | `Rings-Studio-1.3.11-Android.apk` (Android 8.0+) |
+| Browser (offline) | `Rings-Studio-1.3.11-Web.html` — open the downloaded file locally; includes STL / OBJ export. |
+| MakerWorld / OpenSCAD | [Standalone parametric SCAD](makerworld/Rings-Studio-MakerWorld.scad), available as `Rings-Studio-1.3.11-MakerWorld.scad` in the release |
 | Linux x64 | DEB / AppImage packages, available after successful native CI builds |
 | macOS | Universal DMG / app ZIP for Intel and Apple Silicon, available after successful native CI builds; not Apple notarized |
 
 Check the [Actions page](https://github.com/timurgorelkin5/Rings-Studio/actions) for the automated build results. Download only files that are actually present in the release.
+
+## What is new in 1.3.11
+
+Type 2 has a more pronounced automatic hood inclination (9° greater for the standard profile). The manual angle range adapts to the selected dimensions to avoid invalid cross-sections. The independent 22° end-face bevel and the other cuff profiles are preserved. The offline browser edition now has source-based STL/OBJ export and the same profile geometry.
 
 ## Features
 - Five ring profiles and seven cuff profiles; switch the cuff orientation with a single mirror control.
@@ -66,13 +71,20 @@ bash build-macos.sh
 ```
 The script builds a universal .app and DMG and verifies the architectures. A local ad-hoc signed result is not Apple notarization. Public distribution requires appropriate Apple signing and notarization.
 
+### Browser (offline)
+After installing dependencies, run:
+```sh
+node build-web.mjs
+```
+The standalone HTML file is written to `release/`; no local server is needed to open it. Native Tauri/Android export paths are retained.
+
 ### Android
 See [Android build instructions](android/README.md). Local signing keys remain outside this repository. An APK signed with a different key cannot update an existing installation.
 
 ## Tests
 
 ```sh
-node --test tests/geometry.mjs tests/advanced-cuffs.mjs tests/bed-limits.mjs tests/cuff-compact.mjs tests/cuff-mirror-angle.mjs tests/cuff-profile-migration.mjs tests/cuff-two-angle.mjs tests/cuff-whole-angle.mjs tests/cuff-type2-tip.mjs tests/cuff-types-exports.mjs tests/cuff-exports.mjs
+node --test tests/geometry.mjs tests/advanced-cuffs.mjs tests/bed-limits.mjs tests/cuff-compact.mjs tests/cuff-mirror-angle.mjs tests/cuff-profile-migration.mjs tests/cuff-two-angle.mjs tests/cuff-whole-angle.mjs tests/cuff-type2-tip.mjs tests/cuff-types-exports.mjs tests/cuff-exports.mjs tests/type2-auto-angle.mjs tests/browser-export.mjs
 pnpm build
 cargo test --locked --manifest-path src-tauri/Cargo.toml
 ```

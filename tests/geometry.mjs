@@ -260,7 +260,7 @@ test("Legacy profile remains exactly unchanged; tapered reference defaults are i
     // (sharp contour, before applying the newly reduced corner radius).
     const a=geometry({...p,cuffFillet:0}).job.path;
     if(k===1)assert.deepEqual(a.slice(0,4),[[15.7,4.2],[15.7,0],[17.754,0],[17.81175,1.197]]);
-    if(k===2)assert.deepEqual(a.slice(2,6),[[15.956,.24],[15.956,0],[18.694,0],[18.694,.3]]);
+    if(k===2)for(const v of [[15.956,.24],[15.956,0],[18.694,0],[18.694,.3]])assert.ok(a.some(q=>q[0]===v[0]&&q[1]===v[1]),"Type2 original lower heel landmark");
     if(k===3)assert.deepEqual(a.slice(4,8),[[16.204,.192],[16.396,0],[18.254,0],[18.446,.192]]);
   }
 });
@@ -355,7 +355,7 @@ test("Radial working tip width is exact on sharp profiles under independent supp
         eq(a[4][0],p.dia_ext/2);
       }else if(k===2){
         eq(a.at(-1)[0]-a[0][0],wall); // left inner hood
-        eq(a[7][0]-a[8][0],support); // right outer support
+        const top=a.filter(v=>Math.abs(v[1]-p.h)<1e-10).map(v=>v[0]);eq(Math.max(...top)-Math.min(...top),support); // right outer support
       }else{
         eq(a.at(-1)[0]-a[0][0],wall);
         eq(a[11][0]-a[12][0],wall);
@@ -401,7 +401,7 @@ test("Actual groove root fillets are small, even with large external rounding",(
   for(let k=1;k<=3;k++){
     const p=cuffTypeDefaults(k),sharp=cuffProfile({...p,cuffFillet:0});
     const rounded=cuffProfile(p),wide=cuffProfile({...p,cuffFillet:1});
-    const roots=k===1?[7,8]:k===2?[9,10]:[14,15];
+    const roots=k===1?[7,8]:k===2?sharp.map((v,i)=>({v,i})).filter(x=>Math.abs(x.v[1]-p.cuffBase)<1e-8).sort((a,b)=>b.v[0]-a.v[0]).slice(0,2).map(x=>x.i):[14,15];
     for(const i of roots){
       assert.ok(k===1?cornerRadius(sharp,rounded,i)<=p.cuffFillet+1e-5:Math.abs(cornerRadius(sharp,rounded,i)-p.cuffFillet)<1e-5,
         "Expected measured root radius at default");

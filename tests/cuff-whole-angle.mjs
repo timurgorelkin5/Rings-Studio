@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {geometry,cuffTypeDefaults,cuffProfile,automaticCuffDetails,fallback} from '../src/geometry/model.ts';
+import {geometry,cuffTypeDefaults,cuffProfile,type2UninclinedProfile,automaticCuffDetails,fallback} from '../src/geometry/model.ts';
 import {preset,scad} from '../src/export/files.ts';
 import {readCuffDetails} from '../src/geometry/cuffDetails.ts';
 const cases=[
@@ -47,9 +47,10 @@ function checkShift(c,p,q,base,after){
 }
 for(const c of cases){
  test('Type '+c.k+' '+c.key+': scan feasible inclinations both ways, both flanks keep thickness at every section',()=>{
-  const p={...cuffTypeDefaults(c.k),cuffFillet:0},base=cuffProfile(p),auto=automaticCuffDetails(p)[c.key];let up=0,down=0,rejected=0;
+  const p={...cuffTypeDefaults(c.k),cuffFillet:0},base=c.k===2?type2UninclinedProfile(p):cuffProfile(p),auto=automaticCuffDetails(p)[c.key];
+  const old=c.k===2?Math.atan2(base[2][0]-base[1][0],base[1][1]-base[2][1])*180/Math.PI:undefined;let up=0,down=0,rejected=0;
   for(const delta of [-15,-10,-6,-4,-2,-1,-.5,-.25,.25,.5,1,2,4,6,10,15]){
-   const v=auto+delta;if(v<0)continue;const q={...p,[c.key]:v};let after;
+   const v=auto+delta;if(v<0)continue;const q={...p,...(c.k===2&&c.key==='cuffOuterAngle'?{cuffHoodAngle:old}:{}),[c.key]:v};let after;
    try{after=cuffProfile(q);geometry(q);}catch{rejected++;continue;}
    checkShift(c,p,q,base,after);if(delta>0)up++;else down++;
   }
@@ -75,7 +76,7 @@ for(const c of cases){
  });
 }
 test('Type2 end-face bevel and full hood inclination remain independent',()=>{
- const p={...cuffTypeDefaults(2),cuffFillet:0,cuffInnerBevelAngle:45},base=cuffProfile(p),c=cases[2];
+ const p={...cuffTypeDefaults(2),cuffFillet:0,cuffInnerBevelAngle:45},base=type2UninclinedProfile(p),c=cases[2];
  const a=automaticCuffDetails(p),q={...p,cuffHoodAngle:a.cuffHoodAngle+1},after=cuffProfile(q);
  checkShift(c,p,q,base,after);
  assert.ok(has(after,base[0])&&has(after,base[11]));
