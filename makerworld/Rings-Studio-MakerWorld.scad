@@ -1,5 +1,5 @@
-// RINGS & CUFFS STUDIO 1.3.12 — MakerWorld / OpenSCAD
-// Standalone parametric geometry, ported from released Rings Studio 1.3.12.
+// RINGS & CUFFS STUDIO 1.3.13 — MakerWorld / OpenSCAD
+// Standalone parametric geometry, ported from released Rings Studio 1.3.13.
 // Standard reference sizes + original cuff profiles and mirror; arrays emitted as one disconnected mesh to avoid slow CSG unions.
 // All measurements in millimetres, angles in degrees.
 // Geometry/fit-check prototypes only; dimensional references are not certification.
