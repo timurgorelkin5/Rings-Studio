@@ -1,0 +1,79 @@
+name: Repair macOS release package
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing release tag (must match the source version)
+        required: true
+        default: v1.3.10
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    name: Build and verify macOS universal package
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '11'
+      - name: Confirm application source matches existing release
+        env:
+          TAG: ${{ inputs.release_tag }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          version=$(node -p 'require("./package.json").version')
+          [[ "$TAG" == "v$version" ]]
+          git rev-parse --verify "refs/tags/$TAG^{commit}"
+          git diff --exit-code "refs/tags/$TAG" HEAD -- src src-tauri index.html package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.json vite.config.ts
+      - name: Install stable Rust
+        run: rustup toolchain install stable --profile minimal
+      - name: Build and verify macOS package
+        run: bash build-macos.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rings-studio-macos-universal-not-notarized
+          if-no-files-found: error
+          path: macos-release/
+
+  release:
+    name: Attach verified Mac packages to existing release
+    needs: macos
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: rings-studio-macos-universal-not-notarized
+          path: macos-release
+      - name: Verify hashes and upload only Mac files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.release_tag }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          version="${TAG#v}"
+          cd macos-release
+          dmg="Rings-Studio-$version-macOS-Universal.dmg"
+          appzip="Rings-Studio-$version-macOS-Universal-App.zip"
+          test -s "$dmg"
+          test -s "$appzip"
+          test -s SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+          gh release view "$TAG" >/dev/null
+          gh release upload "$TAG" "$dmg" "$appzip" SHA256SUMS.txt

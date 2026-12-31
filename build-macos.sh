@@ -31,17 +31,35 @@ app="$bundle/macos/Parametric Rings & Cuffs Studio.app"
 [[ -d "$app" ]] || { echo "Missing app bundle: $app" >&2; exit 3; }
 binary="$app/Contents/MacOS/rings-studio"
 [[ -x "$binary" ]] || { echo "Missing executable: $binary" >&2; exit 3; }
-lipo -verify_arch arm64 x86_64 "$binary"
+lipo "$binary" -verify_arch arm64 x86_64
+lipo -archs "$binary"
 codesign --verify --deep --strict --verbose=2 "$app"
 mkdir -p "$PWD/macos-release"
 shopt -s nullglob
 dmgs=("$bundle"/dmg/*.dmg)
 [[ ${#dmgs[@]} -eq 1 ]] || { echo "Expected exactly one DMG, got ${#dmgs[@]}" >&2; exit 3; }
 hdiutil verify "${dmgs[0]}"
+# Inspect the actual copy inside the disk image, with no GUI or writable mount.
+mountpoint=$(mktemp -d "${TMPDIR:-/tmp}/rings-macos.XXXXXX")
+cleanup_mount() {
+  hdiutil detach "$mountpoint" >/dev/null 2>&1 || true
+  rmdir "$mountpoint" >/dev/null 2>&1 || true
+}
+trap cleanup_mount EXIT
+hdiutil attach -readonly -nobrowse -mountpoint "$mountpoint" "${dmgs[0]}"
+image_app="$mountpoint/Parametric Rings & Cuffs Studio.app"
+[[ -d "$image_app" ]] || { echo "Missing app in DMG: $image_app" >&2; exit 3; }
+image_binary="$image_app/Contents/MacOS/rings-studio"
+lipo "$image_binary" -verify_arch arm64 x86_64
+codesign --verify --deep --strict --verbose=2 "$image_app"
+cmp "$binary" "$image_binary"
+hdiutil detach "$mountpoint"
+rmdir "$mountpoint"
+trap - EXIT
 dest="$PWD/macos-release/Rings-Studio-$version-macOS-Universal.dmg"
 cp "${dmgs[0]}" "$dest"
 ditto -c -k --sequesterRsrc --keepParent "$app" "$PWD/macos-release/Rings-Studio-$version-macOS-Universal-App.zip"
-shasum -a 256 "$dest" "$PWD/macos-release/Rings-Studio-$version-macOS-Universal-App.zip" > "$PWD/macos-release/SHA256SUMS.txt"
+(cd "$PWD/macos-release" && shasum -a 256 "Rings-Studio-$version-macOS-Universal.dmg" "Rings-Studio-$version-macOS-Universal-App.zip" > SHA256SUMS.txt)
 if [[ "$APPLE_SIGNING_IDENTITY" != "-" ]]; then
   echo "Checking Gatekeeper distribution status (notarization/signing must be configured):"
   spctl --assess --type execute --verbose=4 "$app" || echo "WARNING: App not approved by Gatekeeper; not ready for public distribution."
