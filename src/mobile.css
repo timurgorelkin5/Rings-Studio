@@ -1,0 +1,119 @@
+.phone{height:100vh;height:100dvh;font-family:Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+.phone header{height:58px;flex:none;gap:6px;padding:7px 10px;justify-content:space-between}
+.phone header .brand{display:none}
+.phone .tabs{margin:0;flex:1;max-width:360px;padding:3px}
+.phone .tabs button{flex:1;font-size:13px;font-weight:600;height:36px;padding:0 4px;gap:6px}
+.phone .phoneBtn{padding:0;width:42px;height:42px;border-radius:12px}
+.phone .phoneBtn svg{width:21px;height:21px}
+.phone .work{display:flex;flex-direction:column}
+.phone article{order:-1;min-height:0;flex:1;position:relative}
+.phone aside{flex:none;width:100%;height:34%;padding:0 0 30px;border:0;overscroll-behavior:contain}
+.phone.sheet0 aside{display:none}
+.phone.sheet2 aside{height:57%}
+.phone aside .title{display:none}
+.phone .drawer{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:1px 9px;border-block:1px solid var(--line);background:var(--panel);height:44px;flex:none}
+.phone .drawer button{padding:0 4px;min-height:38px;min-width:36px;color:var(--accent);font-size:12px}
+.phone .drawer strong{font-size:12px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.phone .profiles{gap:5px}
+.phone .profiles button{padding:9px 0;font-size:clamp(9px,2.52vw,12px);height:66px}
+.phone .profiles svg{width:24px;height:24px}
+.phone details{padding:0 13px}
+.phone summary{height:46px}
+.phone .stack{font-size:14px;gap:14px;padding-bottom:15px}
+.phone input[type=range]{height:6px;margin:17px 0 12px;border:0}
+.phone input[type=range]::-webkit-slider-thumb{height:21px;width:21px}
+.phone .number input{font-size:16px;width:72px;user-select:text}
+.phone .number{padding:8px 9px}
+.phone .stack .segment button{min-height:36px}
+.phone .swatch{width:26px;height:26px}
+.phone .modes{left:50%;width:calc(100% - 20px);max-width:470px;top:8px;padding:3px;gap:2px}
+.phone .modes button{font-size:12px;min-width:0;height:34px;padding:0;gap:4px}
+.phone .modes button:first-child{flex:1.24}
+.phone .modes svg{width:14px}
+.phone .printer{top:57px;left:11px;padding:6px 9px;gap:7px;font-size:12px;border-radius:11px}
+.phone .printer small{font-size:10px;margin-top:3px}
+.phone .printer svg:first-child{width:17px}
+.phone .gizmo{top:53px;right:9px;width:67px}
+.phone .zoom{display:none}
+.phone .tool{width:calc(100% - 18px);max-width:450px;gap:0;bottom:7px;justify-content:space-between;padding:3px 4px}
+.phone .tool i,.phone .tool button:first-child svg:last-child{display:none}
+.phone .tool button{min-width:36px;flex:1;flex-direction:column;gap:3px;height:43px;font-size:10px;padding:0 4px}
+.phone .tool button:nth-of-type(2){font-size:0;flex:.6}
+.phone .tool button:nth-of-type(4){flex:1.55}
+.phone .tool strong{display:none}
+.phone .section,.phone .dimensions{bottom:63px;font-size:12px;padding:3px 6px;gap:4px;max-width:96%}
+.phone .dimensions{padding:7px}
+.phone .section input[type=range]{width:clamp(80px,26vw,170px);margin:0 9px}
+.phone .message{top:108px;padding:6px 10px;font-size:12px;max-width:93%;pointer-events:none}
+.phone footer{height:33px;flex:none;overflow-x:auto;gap:17px;padding:0 12px;font-size:11px;scrollbar-width:none;white-space:nowrap}
+.phone footer span{gap:5px;flex:none}
+.phone footer span:nth-child(2){display:none}
+.phone footer span:last-child{order:-1}
+.phone footer span:first-child{order:-2}
+.phone .catch{background:#0005}
+.phone .pop{position:fixed;inset:auto 0 0;max-height:80vh;width:min(100%,520px);margin:auto;border-radius:20px 20px 0 0;padding:16px 16px 24px;gap:5px}
+.phone .pop button{min-height:42px;font-size:15px}
+.phone .pop p{padding:6px 10px;line-height:1.5}
+.phone .pop small{margin-left:auto}
+.phone .pop .row{margin-top:5px}
+.phone .viewport{top:40px;bottom:36px}
+.phone .viewport canvas{touch-action:none}
+.phone.sheet2 .printer,.phone.sheet2 .gizmo,.phone.sheet2 .tool{display:none}
+.phone.sheet2 .viewport{bottom:0}
+.phone.sheet2 .section,.phone.sheet2 .dimensions{bottom:3px}
+.phone.sheet2 .message{top:49px}
+@media(max-height:650px) and (orientation:portrait){
+.phone .gizmo{width:48px}.phone .printer{top:54px}.phone .printer small{display:none}
+.phone.sheet2 .modes{display:none}.phone.sheet2 .viewport{top:0}
+.phone.sheet2 .message{top:4px}
+}
+@media(orientation:landscape) and (min-width:580px){
+.phone header{height:50px}
+.phone .work{display:grid;grid-template-columns:clamp(285px,36%,385px) 1fr;grid-template-rows:40px minmax(0,1fr)}
+.phone .drawer{grid-column:1;grid-row:1;height:40px}
+.phone aside,.phone.sheet2 aside{grid-column:1;grid-row:2;height:100%}
+.phone article{grid-column:2;grid-row:1/3}
+.phone.sheet0 .work{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 40px}
+.phone.sheet0 .drawer{grid-column:1;grid-row:2}
+.phone.sheet0 article{grid-column:1;grid-row:1}
+.phone .drawer button:last-child{display:none}
+.phone .printer,.phone.sheet2 .printer{display:flex;font-size:11px;top:55px;left:7px}
+.phone .tool,.phone.sheet2 .tool{display:flex}
+.phone .section,.phone.sheet2 .section{bottom:60px}
+.phone .viewport,.phone.sheet2 .viewport{bottom:38px}
+.phone .gizmo{width:48px}
+.phone .pop{max-height:95vh}
+.phone .profiles{gap:3px}
+.phone .profiles button{font-size:8.5px}
+.phone .tabs button{height:32px}
+.phone .stack .segment button{font-size:10px}
+}
+@media(max-width:355px){.phone .tabs svg,.phone .modes svg{display:none}.phone .tool button{font-size:9px}.phone .profiles{gap:2px}}
+@media(max-height:340px){.phone footer{display:none}.phone header{height:44px}.phone .printer small{display:none}}
+
+
+/* 1.2.1 cuff controls: compact help and fully readable preset/history rows. */
+.phone .cuffPanel .fieldHint {
+  margin: 3px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.phone .cuffPanel .number { flex-shrink: 0; }
+.phone .cuffPanel input[type=range]:disabled { opacity: .5; cursor: default; }
+.phone .library button {
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+  flex-shrink: 0;
+}
+
+.phone .cuffProfilePicker { padding: 12px 14px 9px; }
+.phone .cuffProfileHeading { margin-bottom: 7px; }
+.phone .cuffProfileButtons button { min-height: 48px; }
+@media (orientation:portrait) and (min-width:355px) {
+  .phone .cuffProfileButtons { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; }
+  .phone .cuffProfileButtons button { flex-direction: column; justify-content: center; gap: 2px; min-height: 65px; padding: 4px 2px; text-align:center; font-size: 10px; }
+  .phone .cuffProfileButtons svg { width: 34px; height: 34px; flex-basis: 34px; }
+}
+
+.phone .tool button:last-child{flex:.85;min-width:32px;}

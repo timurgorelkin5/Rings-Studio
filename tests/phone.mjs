@@ -1,0 +1,40 @@
+import {chromium} from 'playwright-core'
+import assert from 'node:assert/strict'
+import {mkdir} from 'node:fs/promises'
+if(!process.env.CHROME_BIN) throw new Error('Set CHROME_BIN to a Chromium executable');
+const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,args:['--enable-unsafe-swiftshader']})
+try{
+const p=await browser.newPage({viewport:{width:393,height:825},isMobile:true,hasTouch:true,deviceScaleFactor:1})
+p.on('pageerror',console.error)
+p.setDefaultTimeout(7000)
+await mkdir("preview/android",{recursive:true})
+const snap=async n=>{await p.waitForTimeout(600);await p.screenshot({path:'preview/android/'+n+'.png'})}
+await p.goto(process.env.MOBILE_URL||'http://127.0.0.1:1420')
+await p.waitForSelector('.phone canvas')
+await snap('start')
+await p.locator('.profiles button').nth(4).tap()
+await p.locator('.modes button').nth(2).tap()
+await p.locator('.drawer button').first().tap()
+await snap('cut')
+await p.locator('.drawer button').last().tap()
+const id=p.getByLabel('Внутренний Ø (ID)',{exact:true})
+await id.fill('24,35');await id.press('Enter')
+await p.waitForTimeout(500)
+assert.equal(await id.inputValue(),'24.35')
+await snap('sizes')
+await p.locator('.drawer button').last().tap()
+await p.locator('.tabs button').last().tap()
+await snap('cuff');assert.equal(await p.locator('aside input[type=range]').count(),6);await p.locator('.printer').tap()
+await p.locator('.beds button').nth(1).tap()
+await p.locator('.modes button').last().tap()
+await p.getByText('Автораскладка',{exact:true}).tap()
+await p.waitForTimeout(3700)
+assert.match(await p.locator('.drawer').innerText(),/331.2 × 289.3 × 4.2/)
+await snap('array')
+await p.setViewportSize({width:825,height:393})
+await snap('landscape')
+await p.setViewportSize({width:360,height:640})
+await p.locator('.phoneBtn.primary').tap()
+await snap('export')
+console.log('PASS')
+}finally{await browser.close()}

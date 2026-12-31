@@ -1,0 +1,115 @@
+name: Desktop packages
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    name: ${{ matrix.os }} packages
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            bundles: nsis
+            artifact: windows-x64
+          - os: ubuntu-24.04
+            bundles: deb,appimage
+            artifact: linux-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '11'
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential libssl-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf libfuse2t64 file xdg-utils
+      - name: Install stable Rust
+        run: rustup toolchain install stable --profile minimal
+      - name: Install frontend
+        run: pnpm install --frozen-lockfile
+      - name: Geometry tests
+        run: node --test tests/geometry.mjs tests/advanced-cuffs.mjs tests/bed-limits.mjs tests/cuff-compact.mjs tests/cuff-mirror-angle.mjs tests/cuff-profile-migration.mjs tests/cuff-two-angle.mjs tests/cuff-whole-angle.mjs tests/cuff-type2-tip.mjs tests/cuff-types-exports.mjs tests/cuff-exports.mjs
+      - name: Build frontend
+        run: pnpm build
+      - name: Rust tests
+        run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+      - name: Native package
+        run: pnpm tauri build --bundles ${{ matrix.bundles }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rings-studio-${{ matrix.artifact }}
+          if-no-files-found: error
+          path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/deb/*.deb
+            src-tauri/target/release/bundle/appimage/*.AppImage
+  macos:
+    name: macOS universal package
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '11'
+      - name: Install stable Rust
+        run: rustup toolchain install stable --profile minimal
+      - name: Build and verify macOS package
+        run: bash build-macos.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rings-studio-macos-universal-not-notarized
+          if-no-files-found: error
+          path: macos-release/
+
+  release:
+    name: Add verified native artifacts to GitHub Release
+    needs: [desktop, macos]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: rings-studio-linux-x64
+          path: release-assets/linux
+      - uses: actions/download-artifact@v4
+        with:
+          name: rings-studio-macos-universal-not-notarized
+          path: release-assets/macos
+      - name: Verify native package files and upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mapfile -d '' -t assets < <(find release-assets -type f \( -name '*.deb' -o -name '*.AppImage' -o -name '*.dmg' -o -name '*-App.zip' -o -name 'SHA256SUMS.txt' \) -print0)
+          test "${#assets[@]}" -ge 5
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --verify-tag --title "Rings Studio $TAG" --notes "Native Linux and macOS package artifacts from CI. macOS is not Apple notarized."
+          fi
+          gh release upload "$TAG" "${assets[@]}"
