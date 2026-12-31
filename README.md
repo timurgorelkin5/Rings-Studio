@@ -16,16 +16,20 @@ Open the [Releases page](https://github.com/timurgorelkin5/Rings-Studio/releases
 
 | Platform | Package |
 | --- | --- |
-| Windows x64 | `Rings-Studio-1.3.12-Setup.exe` (installer), Portable ZIP (no installation required) |
-| Android | `Rings-Studio-1.3.12-Android.apk` (Android 8.0+) |
-| Browser (offline) | `Rings-Studio-1.3.12-Web.html` — open the downloaded file locally; includes STL / OBJ export. |
-| MakerWorld / OpenSCAD | [Standalone parametric SCAD](makerworld/Rings-Studio-MakerWorld.scad), available as `Rings-Studio-1.3.12-MakerWorld.scad` in the release |
+| Windows x64 | `Rings-Studio-1.3.13-Setup.exe` (installer), Portable ZIP (no installation required) |
+| Android | `Rings-Studio-1.3.13-Android.apk` (Android 8.0+) |
+| Browser (offline) | `Rings-Studio-1.3.13-Web.html` — open the downloaded file locally; includes STL / OBJ export. |
+| MakerWorld / OpenSCAD | [Standalone parametric SCAD](makerworld/Rings-Studio-MakerWorld.scad), available as `Rings-Studio-1.3.13-MakerWorld.scad` in the release |
 | Linux x64 | DEB / AppImage packages, available after successful native CI builds |
 | macOS | Universal DMG / app ZIP for Intel and Apple Silicon, available after successful native CI builds; not Apple notarized |
 
 Check the [Actions page](https://github.com/timurgorelkin5/Rings-Studio/actions) for the automated build results. Download only files that are actually present in the release.
 
-## What is new in 1.3.12
+## What is new in 1.3.13
+
+New **GOST profiles** controls appear directly in both the ring and cuff profile selectors: five ring families and nine cuff families, with actual cross-section thumbnail previews. Pick a family to open a verified starting size, then edit its geometry in the normal dimension controls immediately. The separate reference catalogue is optional; the currently selected family and manual edits persist when a project is saved and reopened. All original profiles, the 388 modelable dimensional presets, and 29 source-only cards remain unchanged. No new dimensional data or certification claims have been added to the standalone SCAD geometry.
+
+## What was new in 1.3.12
 
 A searchable GOST/OST reference catalogue adds 417 cards across ring and cuff standards: 388 selectable nominal geometries (313 rings and 75 cuffs) and 29 reference-only entries. Table-derived dimensions distinguish the mating rod/cylinder designations from the actual free-state model envelope. Partial tables are clearly identified, and entries without a verified equivalent geometry are informational only, with source links and no Apply action.
 
@@ -88,15 +92,15 @@ See [Android build instructions](android/README.md). Local signing keys remain o
 ## Tests
 
 ```sh
-node --test tests/geometry.mjs tests/advanced-cuffs.mjs tests/bed-limits.mjs tests/cuff-compact.mjs tests/cuff-mirror-angle.mjs tests/cuff-profile-migration.mjs tests/cuff-two-angle.mjs tests/cuff-whole-angle.mjs tests/cuff-type2-tip.mjs tests/cuff-types-exports.mjs tests/cuff-exports.mjs tests/type2-auto-angle.mjs tests/browser-export.mjs tests/gost-cuff-presets.mjs tests/gost-reference.mjs tests/gost-rings.mjs tests/gost-special-rings.mjs tests/gost-special-seals.mjs
+node --test tests/geometry.mjs tests/advanced-cuffs.mjs tests/bed-limits.mjs tests/cuff-compact.mjs tests/cuff-mirror-angle.mjs tests/cuff-profile-migration.mjs tests/cuff-two-angle.mjs tests/cuff-whole-angle.mjs tests/cuff-type2-tip.mjs tests/cuff-types-exports.mjs tests/cuff-exports.mjs tests/type2-auto-angle.mjs tests/browser-export.mjs tests/gost-cuff-presets.mjs tests/gost-reference.mjs tests/gost-rings.mjs tests/gost-special-rings.mjs tests/gost-special-seals.mjs tests/gost-profile-families.mjs
 pnpm build
 cargo test --locked --manifest-path src-tauri/Cargo.toml
 ```
 
-The optional CAD/native parity tests also require OpenSCAD and a Rust sample executable. Configure OPENSCAD_BIN and RINGS_SAMPLE_BIN for these. UI tests need a running application and Chromium executable configured via CHROME_BIN or a CDP port.
+The optional CAD/native parity tests also require OpenSCAD and a Rust sample executable. Configure OPENSCAD_BIN and RINGS_SAMPLE_BIN for these. UI tests need a running application and Chromium executable configured via CHROME_BIN or a CDP port. The optional direct-profile UI test (`tests/gost-profile-ui.mjs`) runs against the built offline HTML, using Playwright Core and a Chromium executable (`CHROMIUM`).
 
 ## Automated build artifacts
-GitHub Actions runs checks and creates Windows, Linux and macOS package artifacts from the same source. Download artifacts from the successful workflow run under Actions. Version tags (v*) also attach the Linux and macOS native packages to that tag's GitHub Release after all builds and tests pass. Native macOS CI output is not notarized. The workflow does not use or publish Android signing credentials.
+GitHub Actions runs checks and creates Windows, Linux and macOS package artifacts from the same source. Download artifacts from the successful workflow run under Actions. Version tags (v*) also attach the Windows installer and portable ZIP, Linux and macOS native packages to that tag's GitHub Release after all builds and tests pass. Native macOS CI output is not notarized. The workflow does not use or publish Android signing credentials.
 
 ## Source availability
 The source is publicly visible. No open-source license has been assigned by the author yet; public visibility alone does not grant blanket permission for redistribution or modification.
