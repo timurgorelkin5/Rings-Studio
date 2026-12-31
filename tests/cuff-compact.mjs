@@ -13,7 +13,7 @@ const profileFrom=(p)=>({...cuffTypeDefaults(p.cuff_type),id:p.dia_int,dia_ext:p
 test('Seven selectable profiles, no rejected geometries or cuff-only O-ring preset fields',()=>{
  assert.equal(new Set(Array.from({length:7},(_,k)=>JSON.stringify(geometry(cuffTypeDefaults(k)).job.path))).size,7);
  for(const key of Object.keys(cuffAdvancedDefaults))assert.ok(!Object.hasOwn(preset(defaults),key));
- for(const k of [-1,8,9,2.1])assert.throws(()=>cuffTypeDefaults(k));
+ for(const k of [-1,99,999,2.1])assert.throws(()=>cuffTypeDefaults(k));
  const p={...cuffTypeDefaults(4),cuffFillet:0},a=cuffProfile(p),b=cuffProfile({...p,cuffKind:5});
  assert.equal(a.length,b.length);
  for(let i=0;i<a.length;i++){assert.ok(Math.abs(a[i][0]+b[a.length-1-i][0]-(p.id+p.dia_ext)/2)<1e-9);assert.equal(a[i][1],b[a.length-1-i][1]);}

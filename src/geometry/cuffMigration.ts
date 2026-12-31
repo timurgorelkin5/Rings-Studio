@@ -10,8 +10,8 @@ export function normalizeCuffProfile(p: Params): Params {
 
 export function migrateMirrorPreferences(saved: unknown, recent: unknown): boolean[] {
   const values=Array.isArray(saved)?saved:[];
-  const flags=Array.from({length:7},(_,k)=>values[k]===true);
-  if(values.length>=8) {
+  const flags=Array.from({length:values.length>8?values.length:7},(_,k)=>k!==7&&values[k]===true);
+  if(values.length===8) {
     // When both old presets had their own preference, retain the most
     // recently used orientation. Existing untouched Type 1 stays unchanged.
     const active=Array.isArray(recent)?recent.find(v=>v?.cuff===true&&(v.cuffKind===1||v.cuffKind===7)):undefined;

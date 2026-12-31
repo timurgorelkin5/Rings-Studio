@@ -1,5 +1,7 @@
 import React from "react";
 import { mobile } from "../mobile";
+import { GostReference } from "./GostReference";
+
 import {
   ChevronDown,
   Diameter,
@@ -65,7 +67,7 @@ function CuffProfilePicker({ selected, choose,mirror }: { selected: number; choo
           </button>
         ))}
       </div>
-      <p className="cuffProfileCaption">{mirror?"Профиль развёрнут по радиусу: внутренняя и наружная стороны поменяны местами.":cuffHints[selected]}</p>
+      <p className="cuffProfileCaption">{mirror?"Профиль развёрнут по радиусу: внутренняя и наружная стороны поменяны местами.":(cuffHints[selected]??"Справочный профиль выбран в разделе ГОСТ.")}</p>
       {selected>=4&&<p className="cuffProfileCaption">Макет формы для проверки размеров; не сертифицирован для эксплуатации в тормозах.</p>}
     </div>
   );
@@ -243,10 +245,10 @@ function AdvancedCuff({p,set,m}:{p:Params;set:Edit;m?:Model}){
   const groups=['Основание','Опорная стенка','Рабочая кромка','Наружная стенка','Канавка'];
   const customized=keys.filter(k=>(p[k]??-1)!==-1).length;
   return <details className="advancedCuff">
-    <summary><Settings2/> Расширенные настройки <span className="detailCount">{customized?`${customized} вручную`:'Авто'}</span><ChevronDown/></summary>
+    <summary><Settings2/> {keys.length?"Расширенные настройки":"Разрез и размеры"} {keys.length>0&&<span className="detailCount">{customized?`${customized} вручную`:'Авто'}</span>}<ChevronDown/></summary>
     <SectionDimensions p={p} m={m} auto={auto}/>
-    <p className="detailHelp">Авто сохраняет исходные пропорции. Нажмите на поле для ручного ввода; кнопку «Авто» — чтобы вернуть расчётное значение.</p>
-    <button className="detailReset bordered" type="button" onClick={()=>set({...cuffAdvancedDefaults})}>Вернуть все расширенные параметры в авто</button>
+    {keys.length>0&&<><p className="detailHelp">Авто сохраняет исходные пропорции. Нажмите на поле для ручного ввода; кнопку «Авто» — чтобы вернуть расчётное значение.</p>
+    <button className="detailReset bordered" type="button" onClick={()=>set({...cuffAdvancedDefaults})}>Вернуть все расширенные параметры в авто</button></>}
     {groups.map(name=>{const list=keys.filter(k=>detailInfo[k][1]===name);return list.length?<details className="cuffDetailGroup" key={name}><summary>{name}<ChevronDown/></summary><div className="stack">
       {list.map(k=>{const [label,,explain]=detailInfo[k],manual=(p[k]??-1)!==-1,isAngle=k.endsWith('Angle'),isRadius=k.endsWith('Radius');
         const max=isAngle?89:isRadius?Math.min(50,w,h):['cuffHoodHeight','cuffShoulderHeight','cuffTipFace','cuffOuterFace','cuffGrooveDepth','cuffHeelChamferHeight','cuffSkirtNotchHeight','cuffSkirtRootHeight','cuffSkirtTipHeight','cuffSkirtShoulderHeight'].includes(k)?h:w;
@@ -334,7 +336,7 @@ export function Inspector({
   const reduction = cuff ? 1 : Math.max(0, 1 - p.shrink / 100);
   const diameterMax = floorStep(physicalDiameter * reduction - (cuff ? 0 : 2 * p.allow));
   const heightMax = floorStep(size[2] * reduction);
-  const independentHeight = shape === 1 || shape === 2;
+  const independentHeight = shape === 1 || shape === 2 || shape === 5;
   const fieldODmax = Math.min(700, diameterMax);
   const fieldWallMax = floorStep(Math.min(100,
     mode === 1 ? (od - 0.1) / 2 : (diameterMax - id) / 2,
@@ -381,6 +383,15 @@ export function Inspector({
   if (cuff) {
     const legacy = p.cuffKind === 0, compact=p.cuffKind>=4&&p.cuffKind<=6, type1=p.cuffKind===1;
     const effectiveMirror=p.cuffMirror;
+    const gostDual=p.cuffKind>=8&&p.cuffKind<=11, special=p.cuffKind>=12;
+    
+    const specialFields:Record<number,Array<[keyof Params,string]>>={
+      12:[["wall","Ширина вершины a"],["cuffBase","Высота фланца h"],["cuffFillet","Радиус r"]],
+      13:[["wall","Ширина ступени b2"],["wall_ring","Посадочная ширина b1"],["cuffBase","Высота h1"],["cuffFillet","Радиус задней кромки"]],
+      14:[["cuffBase","Высота дна V (h4)"],["cuffFillet","Радиус r2"]],
+      15:[["wall","Ширина паза b1"],["wall_ring","Наружный радиус r"],["cuffBase","Высота дна h1"],["cuffFillet","Внутренний радиус r1"]],
+      16:[["cuffFillet","Радиус носика r3"]],
+    };
     const radialWidth = Math.max(0, (p.dia_ext - p.id) / 2);
     // Do not change any other dimension in response to a field. Limit the
     // slider for usability, while allowing exact manually entered dimensions
@@ -400,6 +411,7 @@ export function Inspector({
           <span>мм</span>
         </div>
         <CuffProfilePicker selected={p.cuffKind} choose={chooseCuff} mirror={p.cuffMirror} />
+        <GostReference p={p} set={set} m={m}/>
         <button type="button" className="bordered cuffMirrorToggle" aria-label="Развернуть манжету" aria-pressed={p.cuffMirror} onClick={()=>set({cuffMirror:!p.cuffMirror})}>
           ⇄ Развернуть профиль · {p.cuffMirror?"Зеркально":"Обычно"}
         </button>
@@ -407,6 +419,12 @@ export function Inspector({
           {field("id", "Внутренний Ø", 0.1, Math.min(500, diameterMax - 0.02, p.dia_ext - 0.02), 0.01, "мм", undefined, true)}
           {field("dia_ext", "Наружный Ø", Math.max(0.1, id + 0.02), fieldODmax, 0.01, "мм", "Максимум зависит от выбранного принтера и массива.", true)}
           {field("h", "Высота", legacy ? 0.41 : 0.1, Math.min(350, heightMax), 0.01, "мм", undefined, true)}
+          {gostDual?<>
+          {field("wall",effectiveMirror?"Толщина наружной кромки":"Толщина внутренней кромки",.02,Math.max(.02,radialWidth-p.wall_ring-.035),.01,"мм",undefined,true)}
+          {field("wall_ring",effectiveMirror?"Толщина внутренней кромки":"Толщина наружной кромки",.02,Math.max(.02,radialWidth-p.wall-.035),.01,"мм",undefined,true)}
+          {field("cuffBase","Высота перегиба опорной части",.02,baseHeightMax,.01,"мм",undefined,true)}
+          {field("cuffFillet","Радиус перегиба",0,Math.min(50,radialWidth,p.h),.01,"мм",undefined,true)}
+          </>:special?<>{(specialFields[p.cuffKind]??[]).map(([k,label])=>field(k,label,k==="cuffFillet"?0:.01,Math.min(50,k==="cuffBase"?p.h:radialWidth),.01,"мм",undefined,true))}</>:<>
           {field("wall", p.cuffKind === 6 ? "Высота торца кромки" : type1 || p.cuffKind === 2 ? "Толщина капюшона" : "Толщина кромки", legacy ? 0.4 : 0.1, 50, 0.01, "мм",
             type1 || p.cuffKind === 2 ? "Радиальная толщина свободного конца капюшона; к основанию он плавно утолщается. Основание не меняется." :
               p.cuffKind === 3 ? "Толщина свободных концов U-профиля; к основанию кромки плавно утолщаются. Основание не меняется." : p.cuffKind === 6 ? "Осевая высота свободного торца зонтичной кромки, отдельно от посадочной части." : compact ? "Радиальная ширина свободного конца одной L-кромки, отдельная от ширины пятки." : undefined, !legacy)}
@@ -431,6 +449,7 @@ export function Inspector({
               "мм", "Высота сплошной пятки; отдельный размер по вертикали.", true)}
             {field("cuffFillet", "Радиус скругления (макс.)", 0, 50, 0.01,
               "мм", "Желаемый радиус переходов; в тесном участке он автоматически уменьшается.", true)}
+          </>}
           </>}
         </div>
         <CuffAngles p={p} set={set}/>
@@ -459,6 +478,7 @@ export function Inspector({
       </div>
       {!cuff && (
         <Group name="Профиль сечения" icon={Component} open>
+          {shape===5&&<p className="gostActive">Фигурное КН · ГОСТ 6557-89 (справочный профиль)</p>}
           <div className="profiles">
             {profiles.map((label, i) => (
               <button
@@ -494,6 +514,7 @@ export function Inspector({
           </div>
         </Group>
       )}
+      <GostReference p={p} set={set} m={m}/>
       <Group name="Размеры" icon={Diameter} open>
         <div className="segment">
           {[
@@ -553,7 +574,7 @@ export function Inspector({
             change={(v) => set({ wall: v, id: mode === 1 ? od - 2 * v : id })}
           />
         )}
-        {(cuff || shape === 1 || shape === 2) &&
+        {(cuff || shape === 1 || shape === 2 || shape === 5) &&
           field("h", "Высота", 0.1, Math.min(350, heightMax), 0.01, "мм", undefined, true)}
         {shape === 4 && field("valley", "Глубина впадин", 5, 24, 1, "%")}
         <div className="row computed">
@@ -562,6 +583,15 @@ export function Inspector({
         </div>
         {!cuff && shape < 2 && toggle("flat", "Плоская база для печати")}
       </Group>
+      {shape===5&&<Group name="Фигурное КН · размеры профиля" icon={Settings2} open>
+        {field("gostKnD1","Диаметр канавки d1",0.1,diameterMax,.01,"мм",undefined,true)}
+        {field("gostKnD2","Нижний внутренний Ø d2",0.1,diameterMax,.01,"мм",undefined,true)}
+        {field("gostKnStep","Высота нижней ступени h",.01,heightMax,.01,"мм",undefined,true)}
+        {field("gostKnGrooveHeight","Высота канавки h1",.01,heightMax,.01,"мм",undefined,true)}
+        {field("gostKnOuterHeight","Высота наружной ступени h2",.01,heightMax,.01,"мм",undefined,true)}
+        {field("gostKnLipLand","Площадка кромки",.01,Math.min(50,wall),.01,"мм",undefined,true)}
+        {field("gostKnLipDepth","Глубина кромки",0,Math.min(50,wall),.01,"мм",undefined,true)}
+      </Group>}
       {(cuff || shape === 2) && (
         <Group name="Обработка кромок" icon={Box} open>
           {field("round", "Радиус скругления")}

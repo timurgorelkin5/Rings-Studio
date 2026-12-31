@@ -17,7 +17,7 @@ export CARGO_TARGET_DIR="$PWD/src-tauri/target-macos"
 # Build one universal application for both Intel and Apple Silicon.
 rustup target add aarch64-apple-darwin x86_64-apple-darwin
 pnpm install --frozen-lockfile
-node --test tests/geometry.mjs
+node --test tests/geometry.mjs tests/gost-cuff-presets.mjs tests/gost-reference.mjs tests/gost-rings.mjs tests/gost-special-rings.mjs tests/gost-special-seals.mjs
 pnpm build
 cargo test --locked --release --manifest-path src-tauri/Cargo.toml
 # If no authorized Developer ID certificate is configured, ad-hoc sign for local testing.

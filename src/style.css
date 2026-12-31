@@ -617,3 +617,36 @@ footer b {
 .cuffAnglePanel{margin:0 12px 10px;padding:8px 9px;border:1px solid var(--line);border-radius:11px;display:grid;gap:7px;}.cuffAnglePanel .detailHelp{margin:0;}.cuffAnglePanel .detailField{padding:4px 0;}
 .cuffMirrorToggle { width:100%; min-height:36px; margin:4px 0 8px; justify-content:center; font-size:12px; }
 .cuffMirrorToggle[aria-pressed=true] { border-color:var(--accent); color:var(--accent); background:var(--tint); }
+
+/* A compact standards reference; separate from the independent geometry editor. */
+.gostReference{margin:8px 12px 12px;padding:0 10px;border:1px solid var(--line);border-radius:11px;background:var(--panel);min-width:0}
+.gostReference>summary{min-height:44px;font-size:12px;font-weight:650;gap:6px;cursor:pointer;white-space:normal}
+.gostReference>summary svg{width:15px;height:15px;color:var(--sub)}
+.gostBadge{margin-left:auto;color:var(--accent);font-size:10px;font-weight:500;white-space:nowrap}
+.gostBody{display:grid;gap:9px;padding:4px 0 12px;min-width:0}
+.gostSelectLabel{display:grid;gap:5px;font-size:11px;color:var(--sub);min-width:0}
+.gostSelectLabel select,.gostSearch{width:100%;min-width:0;padding:9px 8px;min-height:39px;background:var(--base);color:var(--fg);border:1px solid var(--line);border-radius:7px;font:inherit;}
+.gostSelectLabel select{font-size:12px;color-scheme:dark;white-space:nowrap;text-overflow:ellipsis}
+.light .gostSelectLabel select{color-scheme:light}
+.gostSearch{display:flex;align-items:center;gap:6px;padding:6px 8px}
+.gostSearch svg{width:14px;height:14px;color:var(--muted)}
+.gostSearch input{width:100%;min-width:0;border:0;background:transparent;color:var(--fg);outline:0;font:inherit;font-size:12px}
+.gostDims{background:var(--base);padding:8px 9px;border-radius:7px;border:1px solid var(--line);font-size:11px;color:var(--sub);min-width:0}
+.gostDims>b{color:var(--fg);font-size:11px;display:block;margin-bottom:5px}
+.gostDims dl{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:5px 8px;margin:0}
+.gostDims dt,.gostDims dd{margin:0;min-width:0}
+.gostDims dd{font-weight:550;color:var(--fg);text-align:right}
+.gostNote,.gostWarn,.gostCaution,.gostActive{font-size:11px;line-height:1.45;margin:0;overflow-wrap:anywhere}
+.gostNote{color:var(--muted)}
+.gostWarn,.gostCaution{display:flex;gap:6px;color:var(--sub);align-items:flex-start}
+.gostWarn svg,.gostCaution svg{color:#d8aa68;width:14px;height:14px;flex-shrink:0;margin-top:1px}
+.gostActive{display:flex;gap:6px;align-items:flex-start;color:var(--accent);font-weight:550}
+.gostActive svg{width:14px;height:14px}
+.gostApply{font-size:12px;white-space:normal;min-height:40px;width:100%;text-align:center}
+.gostApply:not(:disabled){background:var(--tint);border-color:var(--accent);color:var(--accent)}
+.light .gostApply:not(:disabled),.light .gostActive,.light .gostBadge{color:#007968}
+.gostSource{font-size:11px;color:var(--accent);text-decoration:underline;text-underline-offset:2px;word-break:break-word}
+.gostDetach{font-size:11px;min-height:34px;text-decoration:underline}
+.phone .gostReference{margin:8px 10px 12px;padding:0 9px}
+.phone .gostSelectLabel select,.phone .gostSearch{min-height:44px}
+.phone .gostApply{min-height:44px}

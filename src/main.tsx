@@ -55,7 +55,9 @@ import {
   type Model,
 } from "./geometry/model";
 import { Inspector, batch, f, Field, profiles, cuffProfiles } from "./ui/Inspector";
-import { cuffAdvancedDefaults, readCuffDetails } from "./geometry/cuffDetails";
+import { referenceForParams, referenceParams, isSelectableCuffKind } from "./reference/catalog.ts";
+import { decodeProject } from "./reference/presets.ts";
+
 import { normalizeCuffProfile, migrateMirrorPreferences } from "./geometry/cuffMigration";
 import { assertBedFits } from "./geometry/bedLimits";
 import { scad, save } from "./export/files";
@@ -71,12 +73,12 @@ const presets = [
 function name(p: Params) {
   if (p.cuff) {
     const mm = (v: number) => v.toLocaleString("ru", { maximumFractionDigits: 3 });
-    return "Манжета · " + cuffProfiles[p.cuffKind] + " · " + [p.id, p.dia_ext, p.h].map(mm).join(" × ") +
+    return "Манжета · " + (referenceForParams(p)?referenceForParams(p)!.standard+" · "+referenceForParams(p)!.label:cuffProfiles[p.cuffKind]) + " · " + [p.id, p.dia_ext, p.h].map(mm).join(" × ") +
       " мм · кромка " + mm(p.wall) + " · основание " + mm(p.wall_ring) + " × " + mm(p.cuffKind === 0 ? p.lip_start : p.cuffBase) + " мм" +
       (p.cuffKind === 0 ? "" : " · R" + mm(p.cuffFillet)) + (p.cuffMirror?" · зеркально":"");
   }
   return (
-    (p.cuff ? "Манжета" : profiles[p.shape]) +
+    (referenceForParams(p)?referenceForParams(p)!.standard+" · "+referenceForParams(p)!.label:(profiles[p.shape]??"Фигурное КН")) +
     " · " +
     p.id +
     " × " +
@@ -88,7 +90,7 @@ function readMirrorPreferences(): boolean[]{
   try {
     const saved=JSON.parse(localStorage.cuffMirrorPreferences||"[]");
     const flags=migrateMirrorPreferences(saved, JSON.parse(localStorage.recent||"[]"));
-    if(Array.isArray(saved)&&saved.length>=8) localStorage.cuffMirrorPreferences=JSON.stringify(flags);
+    if(Array.isArray(saved)&&JSON.stringify(saved)!==JSON.stringify(flags)) localStorage.cuffMirrorPreferences=JSON.stringify(flags);
     return flags;
   } catch { return cuffProfiles.map(()=>false); }
 }
@@ -105,9 +107,9 @@ function App() {
         const a = JSON.parse(localStorage.recent || "[]");
         if (!Array.isArray(a)) return [];
         return a.filter((v: Params) => v && typeof v === "object" &&
-            (!v.cuff || v.wall_ring !== undefined || [1, 2, 3, 4, 5, 6, 7].includes(v.cuffKind)))
+            (!v.cuff || v.wall_ring !== undefined || v.cuffKind===7 || isSelectableCuffKind(v.cuffKind)))
           .map((v: Params) => normalizeCuffProfile({ ...defaults, ...v }))
-          .filter((v: Params) => !v.cuff || [0, 1, 2, 3, 4, 5, 6].includes(v.cuffKind));
+          .filter((v: Params) => !v.cuff || isSelectableCuffKind(v.cuffKind));
       } catch {
         return [];
       }
@@ -165,7 +167,8 @@ function App() {
     apply(savedCuffs.current[kind] ?? cuffTypeDefaults(kind));
   }
   function resetCurrent() {
-    apply(p.cuff ? cuffTypeDefaults(p.cuffKind) : defaults);
+    const row=referenceForParams(p);
+    apply(row?.patch?referenceParams(row,p):p.cuff?cuffTypeDefaults(p.cuffKind):defaults);
   }
   // Geometry is first evaluated for section dimensions only. A model outside
   // the selected printer's real build volume must never reach mesh generation
@@ -280,57 +283,7 @@ function App() {
   async function read(file?: File) {
     if (!file) return;
     try {
-      let obj = JSON.parse(await file.text());
-      if (obj.dia_int !== undefined) {
-        const oldKind = obj.cuff_type === undefined ? 0 : obj.cuff_type;
-        if (![0, 1, 2, 3, 4, 5, 6, 7].includes(oldKind)) throw Error();
-        if(obj.cuff_mirror!==undefined&&typeof obj.cuff_mirror!=="boolean") throw Error();
-        const kind=oldKind===7?1:oldKind, mirror=obj.cuff_mirror===true;
-        obj = {
-          ...cuffTypeDefaults(kind),
-          cuffMirror:oldKind===7?!mirror:mirror,
-          id: obj.dia_int,
-          dia_ext: obj.dia_ext,
-          h: obj.height,
-          wall: obj.wall,
-          ...(kind === 0
-            ? { wall_ring: obj.wall_ring, lip_start: obj.lip_start ?? 0 }
-            : { wall_ring: obj.wall_ring === undefined ? cuffTypeDefaults(kind).wall_ring : obj.wall_ring, cuffBase: obj.cuff_base, cuffFillet: obj.cuff_fillet }),
-          nx: obj.nx ?? 1,
-          ny: obj.ny ?? 1,
-          gap: obj.gap ?? 4,
-          ...readCuffDetails(obj.cuff_advanced,kind),
-        };
-      } else if (obj.cuff) {
-        T("Этот пресет создан для старой манжеты 1.0");
-        return;
-      } else obj = { ...cuffAdvancedDefaults, dia_ext: cuff.dia_ext, wall_ring: cuff.wall_ring, lip_start:0,
-        cuffKind: 0, cuffBase: defaults.cuffBase, cuffFillet: defaults.cuffFillet, cuffMirror:false, ...obj };
-      const next = { ...defaults };
-      for (const k of Object.keys(defaults) as (keyof Params)[]) {
-        if (
-          typeof obj[k] !== typeof defaults[k] ||
-          (typeof obj[k] === "number" &&
-            (!Number.isFinite(obj[k]) || Math.abs(obj[k]) > 2000))
-        )
-          throw Error();
-        Object.assign(next, { [k]: obj[k] });
-      }
-      if (
-        !profiles[next.shape] ||
-        !Object.hasOwn(densities, next.material) ||
-        !colors[next.color] ||
-        next.detail % 8 ||
-        next.detail < 8 ||
-        next.detail > 128 ||
-        next.segments < 24 ||
-        next.segments > 512 ||
-        !Number.isInteger(next.segments) ||
-        ![0, 1, 2].includes(next.mode) ||
-        ![0, 1, 2, 3, 4, 5, 6].includes(next.cuffKind)
-      )
-        throw Error();
-      geometry(next);
+      const next = decodeProject(JSON.parse(await file.text()));
       apply(next);
     } catch {
       T("Некорректный файл пресета");

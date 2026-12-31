@@ -45,7 +45,7 @@ jobs:
       - name: Install frontend
         run: pnpm install --frozen-lockfile
       - name: Geometry tests
-        run: node --test tests/geometry.mjs tests/advanced-cuffs.mjs tests/bed-limits.mjs tests/cuff-compact.mjs tests/cuff-mirror-angle.mjs tests/cuff-profile-migration.mjs tests/cuff-two-angle.mjs tests/cuff-whole-angle.mjs tests/cuff-type2-tip.mjs tests/cuff-types-exports.mjs tests/cuff-exports.mjs tests/type2-auto-angle.mjs tests/browser-export.mjs
+        run: node --test tests/geometry.mjs tests/advanced-cuffs.mjs tests/bed-limits.mjs tests/cuff-compact.mjs tests/cuff-mirror-angle.mjs tests/cuff-profile-migration.mjs tests/cuff-two-angle.mjs tests/cuff-whole-angle.mjs tests/cuff-type2-tip.mjs tests/cuff-types-exports.mjs tests/cuff-exports.mjs tests/type2-auto-angle.mjs tests/browser-export.mjs tests/gost-cuff-presets.mjs tests/gost-reference.mjs tests/gost-rings.mjs tests/gost-special-rings.mjs tests/gost-special-seals.mjs
       - name: Build frontend
         run: pnpm build
       - name: Rust tests

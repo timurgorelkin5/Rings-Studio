@@ -26,7 +26,8 @@ const kinds:Record<number,CuffDetailKey[]>={
   5:['cuffShoulderHeight','cuffShoulderOffset','cuffTipFace','cuffRootWidth','cuffHeelRadius','cuffShoulderRadius','cuffRootRadius','cuffTipRadius','cuffSupportRadius'],
   6:['cuffHeelChamferWidth','cuffHeelChamferHeight','cuffShoulderOffset','cuffSkirtNotchWidth','cuffSkirtNotchHeight','cuffSkirtRootOffset','cuffSkirtRootHeight','cuffSkirtTipHeight','cuffSkirtTopWidth','cuffSkirtShoulderWidth','cuffSkirtShoulderHeight','cuffHeelRadius','cuffShoulderRadius','cuffRootRadius','cuffTipRadius','cuffSupportRadius','cuffSkirtNotchRadius'],
 };
-export const supportedCuffDetails=(kind:number)=>kinds[kind===7?1:kind]??[];
+const gostKeys:CuffDetailKey[]=["cuffHeelWidth","cuffShoulderOffset","cuffHoodHeight","cuffHoodAngle","cuffOuterAngle","cuffTipFace","cuffOuterFace","cuffGrooveDepth","cuffHeelChamferWidth","cuffHeelChamferHeight","cuffHeelRadius","cuffShoulderRadius","cuffRootRadius","cuffTipRadius","cuffOuterTipRadius"];
+export const supportedCuffDetails=(kind:number)=>kind>=8&&kind<=11?gostKeys:kinds[kind===7?1:kind]??[];
 export const usesCuffDetails=(p:Input)=>supportedCuffDetails(p.cuffKind??0).some(k=>(p[k]??-1)!==-1);
 export function cuffDetailValues(p:Input):Partial<CuffAdvanced>{return Object.fromEntries(supportedCuffDetails(p.cuffKind).filter(k=>(p[k]??-1)!==-1).map(k=>[k,p[k]]));}
 const bad=()=>{throw Error('Расширенные размеры не помещаются в сечение. Уменьшите толщину, высоту или угол либо верните авто.');};

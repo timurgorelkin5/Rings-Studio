@@ -2,6 +2,7 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 import type { Job, Params } from "../geometry/model";
 import { normalizeCuffProfile } from "../geometry/cuffMigration.ts";
 import { browserExport } from "./browserMesh.ts";
+import { referenceForParams } from "../reference/catalog.ts";
 import { usesCuffDetails, cuffDetailValues, cuffAdvancedKeys } from "../geometry/cuffDetails.ts";
 export function scad(p: Params, j: Job) {
   p=normalizeCuffProfile(p);
@@ -57,7 +58,7 @@ for(i=[0:${j.nx - 1}], k=[0:${j.ny - 1}])
 
   if (p.cuff) return sampledCuffScad(p, j);
 
-  return `// Rings & Cuffs Studio • ${["O-ring", "Ellipse", "Gasket", "D-ring", "Quad-ring"][p.shape]}
+  return `// Rings & Cuffs Studio • ${["O-ring", "Ellipse", "Gasket", "D-ring", "Quad-ring", "КН (ГОСТ 6557-89)"][p.shape]}
 // Nominal ID ${p.id} mm, radial width ${p.wall} mm
 columns = ${j.nx};
 rows = ${j.ny};
@@ -93,6 +94,7 @@ function sampledCuffScad(p: Params, j: Job) {
   // Actual generated profile (mm). Radial support/base parameter ${p.wall_ring}; base height ${p.cuffBase}; fillet ${p.cuffFillet}; radial tip lip width ${p.wall} (before fillet); flared root taper is generated automatically.
   // Radial reflection: ${p.cuffMirror?"true":"false"}
   // Advanced dimensions: ${JSON.stringify(cuffDetailValues(p))}
+  // Reference designation (if selected): ${referenceForParams(p)?.standard??"manual"} ${referenceForParams(p)?.label??""}. Geometry prototype only, not a certified seal.
   // Adjust independent profile dimensions in Rings Studio using the JSON preset.
   // The three dimensions below scale the exported contour proportionally.
 
@@ -138,7 +140,8 @@ function sampledCuffScad(p: Params, j: Job) {
 export function preset(p: Params) {
   p=normalizeCuffProfile(p);
   const details = p.cuff ? cuffDetailValues(p) : {};
-  const extra = {...(Object.keys(details).length?{cuff_advanced:details}:{}),...(p.cuffMirror?{cuff_mirror:true}:{})};
+  const ref=referenceForParams(p);
+  const extra = {...(Object.keys(details).length?{cuff_advanced:details}:{}),...(p.cuffMirror?{cuff_mirror:true}:{}),...(p.cuff&&ref?{cuff_gost_size:p.cuffGostSize,cuff_gost_key:ref.key}:{})};
   if (p.cuff && (p.cuffKind ?? 0) > 0) {
     return {
       cuff_type: p.cuffKind,
@@ -171,8 +174,8 @@ export function preset(p: Params) {
     };
   }
   // Existing O-ring files do not need any of the new cuff-only fields.
-  const { cuffKind, cuffBase, cuffFillet, cuffMirror, ...ring } = p;
-  return Object.fromEntries(Object.entries(ring).filter(([k])=>!cuffAdvancedKeys.includes(k as typeof cuffAdvancedKeys[number])));
+  const { cuffKind, cuffBase, cuffFillet, cuffMirror, cuffGostSize, ringGostKey, ...ring } = p;
+  return {...Object.fromEntries(Object.entries(ring).filter(([k])=>!cuffAdvancedKeys.includes(k as typeof cuffAdvancedKeys[number])&&(p.shape===5||!k.startsWith("gostKn")))),...(ringGostKey?{ringGostKey}:{})};
 }
 export async function save(p: Params, job: Job, format: string) {
   let content =

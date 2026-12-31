@@ -6,7 +6,7 @@ on:
       release_tag:
         description: Existing release tag (must match the source version)
         required: true
-        default: v1.3.11
+        default: v1.3.12
         type: string
 
 permissions:

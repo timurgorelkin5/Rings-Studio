@@ -298,7 +298,7 @@ test("Restored profiles retain true envelope and are not collapsed into identica
     assert.notDeepEqual(a,geometry({...p,wall:.65}).job.path);
     assert.notDeepEqual(a,geometry({...p,wall_ring:.75}).job.path);
   }
-  assert.throws(()=>cuffTypeDefaults(8));
+  assert.throws(()=>cuffTypeDefaults(99));
 });
 
 // Compute the exact material intersections at a horizontal section. Different
@@ -424,7 +424,7 @@ test("Decimal inputs and malformed profiles on all new cuff kinds",()=>{
       {id:0},{id:501},{dia_ext:24.35},{dia_ext:701},{dia_ext:26.0},
       {wall:0},{wall:-1},{wall:Infinity},{cuffBase:.01},{cuffBase:5.2},
       {cuffBase:NaN},{cuffFillet:-.1},{cuffFillet:51},{h:351},{h:NaN},
-      {cuffKind:8}
+      {cuffKind:99}
     ])assert.throws(()=>geometry({...p,...delta}),JSON.stringify(delta));
   }
 });

@@ -1,9 +1,15 @@
 import { cuffAdvancedDefaults, usesCuffDetails, editCuffDetails, standardCuffDetails, legacyDetailPath, type2InnerTipDrop, type2DefaultHoodAngle } from "./cuffDetails.ts";
 import { compactCuffSection } from "./cuffCompact.ts";
+import {isGostCuff,gostCuffPresetParams,gostCuffSection} from "./gostCuffs.ts";
+import {isSpecialCuff,specialCuffPresetParams,specialCuffSection} from "./gostSpecialSeals.ts";
+import {gostSpecialRingDefaults,gostKnProfile} from "./gostSpecialRings.ts";
 export const defaults = {
+  ...gostSpecialRingDefaults,
   ...cuffAdvancedDefaults,
   cuff: false,
   cuffKind: 0,
+  cuffGostSize: 0,
+  ringGostKey: "",
   cuffMirror: false,
   cuffBase: 1.2,
   cuffFillet: 0.35,
@@ -44,6 +50,8 @@ export const cuff = {
 // Keep the original ring.scad as type 0; three new authored profiles use
 // their own section generators. D/d/H are the actual finished envelope.
 export function cuffTypeDefaults(kind: number): Params {
+  if(isSpecialCuff(kind)) return {...cuff,...specialCuffPresetParams(kind,0)};
+  if(isGostCuff(kind)) return {...cuff,...gostCuffPresetParams(kind,0)};
   if (!Number.isInteger(kind) || kind < 0 || kind > 7)
     throw Error("Неизвестный тип манжеты");
   if (kind === 0) return { ...cuff };
@@ -266,6 +274,11 @@ export function cuffProfile(p: Params): P[] {
     const center2=(p.id+p.dia_ext)/2;
     return cuffProfile({...p,cuffMirror:false}).map(([r,z])=>[center2-r,z] as P).reverse();
   }
+  if(isGostCuff(p.cuffKind)||isSpecialCuff(p.cuffKind)){
+    const section=isSpecialCuff(p.cuffKind)?specialCuffSection(p):gostCuffSection(p);
+    const rounded=roundedCuff(section.path,0,section.weights,section.custom).map(([x,y])=>[p.id/2+x,Math.max(0,y)] as P);
+    validateNewCuff(rounded);return rounded;
+  }
   if ((p.cuffKind ?? 0) !== 0) return newCuffProfile(p);
   const { id, dia_ext, h, wall, wall_ring } = p;
   const width = (dia_ext - id) / 2;
@@ -399,7 +412,7 @@ export function geometry(p: Params) {
   const scale = cuff ? 1 : 1 / (1 - p.shrink / 100),
     r = p.id / 2 + (cuff ? 0 : p.allow),
     R = r + w,
-    H = cuff || shape === 2 || shape === 1 ? p.h : w;
+    H = cuff || shape === 2 || shape === 1 || shape === 5 ? p.h : w;
   if (
     r < 0.05 ||
     w < 0.05 ||
@@ -442,6 +455,8 @@ export function geometry(p: Params) {
       path.splice(0, count);
       path.splice(1 - count || path.length);
     }
+  } else if (shape === 5) {
+    path.push(...gostKnProfile(p, r, w, H));
   } else if (shape === 3) {
     add(r, 0);
     add(R, 0);
@@ -566,6 +581,14 @@ export function type2HoodAngleRange(p:Params): {min:number;max:number}|undefined
 // Values shown under Auto come from the same unrounded basic contour, rather
 // than hard-coded values that would drift as the main diameters change.
 export function automaticCuffDetails(p: Params) {
+  if(isSpecialCuff(p.cuffKind)){ 
+    try{return specialCuffSection(p).auto;} 
+    catch{return specialCuffSection(cuffTypeDefaults(p.cuffKind)).auto;} 
+  } 
+  if(isGostCuff(p.cuffKind)){
+    try{return gostCuffSection(p).auto;}
+    catch{return gostCuffSection({...cuffTypeDefaults(p.cuffKind),...gostCuffPresetParams(p.cuffKind,p.cuffGostSize??0)}).auto;}
+  }
   if(p.cuffKind===7)return automaticCuffDetails({...p,cuffKind:1,cuffMirror:false});
   if(p.cuffKind>=4){
     try{return compactCuffSection(p).auto;}
@@ -598,3 +621,5 @@ export function automaticCuffDetails(p: Params) {
   if(p.cuffOuterAngle>=0)details.cuffOuterAngle=p.cuffOuterAngle;
   return details;
 }
+
+

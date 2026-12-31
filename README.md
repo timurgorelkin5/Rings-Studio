@@ -16,21 +16,25 @@ Open the [Releases page](https://github.com/timurgorelkin5/Rings-Studio/releases
 
 | Platform | Package |
 | --- | --- |
-| Windows x64 | `Rings-Studio-1.3.11-Setup.exe` (installer), Portable ZIP (no installation required) |
-| Android | `Rings-Studio-1.3.11-Android.apk` (Android 8.0+) |
-| Browser (offline) | `Rings-Studio-1.3.11-Web.html` — open the downloaded file locally; includes STL / OBJ export. |
-| MakerWorld / OpenSCAD | [Standalone parametric SCAD](makerworld/Rings-Studio-MakerWorld.scad), available as `Rings-Studio-1.3.11-MakerWorld.scad` in the release |
+| Windows x64 | `Rings-Studio-1.3.12-Setup.exe` (installer), Portable ZIP (no installation required) |
+| Android | `Rings-Studio-1.3.12-Android.apk` (Android 8.0+) |
+| Browser (offline) | `Rings-Studio-1.3.12-Web.html` — open the downloaded file locally; includes STL / OBJ export. |
+| MakerWorld / OpenSCAD | [Standalone parametric SCAD](makerworld/Rings-Studio-MakerWorld.scad), available as `Rings-Studio-1.3.12-MakerWorld.scad` in the release |
 | Linux x64 | DEB / AppImage packages, available after successful native CI builds |
 | macOS | Universal DMG / app ZIP for Intel and Apple Silicon, available after successful native CI builds; not Apple notarized |
 
 Check the [Actions page](https://github.com/timurgorelkin5/Rings-Studio/actions) for the automated build results. Download only files that are actually present in the release.
 
-## What is new in 1.3.11
+## What is new in 1.3.12
 
-Type 2 has a more pronounced automatic hood inclination (9° greater for the standard profile). The manual angle range adapts to the selected dimensions to avoid invalid cross-sections. The independent 22° end-face bevel and the other cuff profiles are preserved. The offline browser edition now has source-based STL/OBJ export and the same profile geometry.
+A searchable GOST/OST reference catalogue adds 417 cards across ring and cuff standards: 388 selectable nominal geometries (313 rings and 75 cuffs) and 29 reference-only entries. Table-derived dimensions distinguish the mating rod/cylinder designations from the actual free-state model envelope. Partial tables are clearly identified, and entries without a verified equivalent geometry are informational only, with source links and no Apply action.
+
+The five original ring and seven cuff profiles remain; the new KN profile and standard-derived ring, cuff, wiper and individual packing elements supplement them. The browser, native apps and standalone SCAD use the same verified geometry where supported. The catalogue does not represent every standard or certification requirement. Historical standards, PTFE backup rings and safety-critical parts are provided only as dimensional references.
+
+See [standards and limits](docs/STANDARDS.md) for coverage and primary scans.
 
 ## Features
-- Five ring profiles and seven cuff profiles; switch the cuff orientation with a single mirror control.
+- Five original ring profiles and seven original cuff profiles, plus source-linked standard-derived geometries; switch the cuff orientation with a single mirror control.
 - Independent cuff lip/wall dimensions and angles, preview and adjustable print layout.
 - Bambu Lab A1 and H2S print-volume checks; prototypes can be inspected with the bed hidden.
 - Desktop Tauri 2 frontend (React, TypeScript, Three.js) and Rust mesh processing.
@@ -84,7 +88,7 @@ See [Android build instructions](android/README.md). Local signing keys remain o
 ## Tests
 
 ```sh
-node --test tests/geometry.mjs tests/advanced-cuffs.mjs tests/bed-limits.mjs tests/cuff-compact.mjs tests/cuff-mirror-angle.mjs tests/cuff-profile-migration.mjs tests/cuff-two-angle.mjs tests/cuff-whole-angle.mjs tests/cuff-type2-tip.mjs tests/cuff-types-exports.mjs tests/cuff-exports.mjs tests/type2-auto-angle.mjs tests/browser-export.mjs
+node --test tests/geometry.mjs tests/advanced-cuffs.mjs tests/bed-limits.mjs tests/cuff-compact.mjs tests/cuff-mirror-angle.mjs tests/cuff-profile-migration.mjs tests/cuff-two-angle.mjs tests/cuff-whole-angle.mjs tests/cuff-type2-tip.mjs tests/cuff-types-exports.mjs tests/cuff-exports.mjs tests/type2-auto-angle.mjs tests/browser-export.mjs tests/gost-cuff-presets.mjs tests/gost-reference.mjs tests/gost-rings.mjs tests/gost-special-rings.mjs tests/gost-special-seals.mjs
 pnpm build
 cargo test --locked --manifest-path src-tauri/Cargo.toml
 ```
