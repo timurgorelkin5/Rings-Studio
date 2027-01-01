@@ -10,6 +10,26 @@
 
 A parametric desktop and Android CAD utility for creating **O-rings, gasket rings and cuff-seal geometry for 3D printing with flexible TPU filament**. Choose a profile, configure its dimensions and lip angles, preview the cross-section, and export a printable mesh for your slicer. This is a geometry-prototyping tool, not a seal-performance certification system.
 
+## Screenshots / Скриншоты
+
+Screenshots from the original standalone Web edition **1.3.13**, showing the shared desktop-style interface. / Скриншоты из оригинальной автономной Web-версии 1.3.13, показывающие общий интерфейс настольной версии.
+
+### Ring editor / Редактор колец
+
+![Ring editor and 3D model / Редактор колец и 3D-модель](docs/screenshots/rings-web-v1.3.13.png)
+
+### Type 2 cuff seal / Манжета типа 2
+
+![Type 2 cuff profile and dimensional controls / Профиль манжеты типа 2 и параметры размеров](docs/screenshots/cuffs-web-v1.3.13.png)
+
+### Cuff cross-section / Сечение манжеты
+
+![Cuff cross-section inspection / Просмотр сечения манжеты](docs/screenshots/cuff-section-web-v1.3.13.png)
+
+### GOST / OST profiles / Профили ГОСТ и ОСТ
+
+![Standard-derived profiles and reference dimensions / Профили стандартов и справочные размеры](docs/screenshots/gost-catalog-web-v1.3.13.png)
+
 ## Download
 
 Open the [Releases page](https://github.com/timurgorelkin5/Rings-Studio/releases) and choose the package for your platform.
